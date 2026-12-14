@@ -702,9 +702,17 @@
   .start-plaque::before{left:22px}
   .start-plaque::after{right:22px}
   .bottom-note{
+    max-width:100%;
+    margin:0 auto;
+    padding:0 4px;
+    box-sizing:border-box;
     text-align:center;
     font-size:9.5px;
-    letter-spacing:.1em;
+    line-height:1.55;
+    letter-spacing:.08em;
+    white-space:normal;
+    overflow-wrap:break-word;
+    word-break:break-word;
     color:rgba(255,240,224,.55);
   }
 
@@ -1236,15 +1244,22 @@
     top:36%;
     z-index:8;
     transform:translate(-50%,-50%) scale(.94);
-    padding:10px 20px;
-    border-radius:999px;
+    width:max-content;
+    max-width:calc(100% - 28px);
+    box-sizing:border-box;
+    padding:9px 16px;
+    border-radius:20px;
     background:rgba(255,244,228,.95);
     border:2px solid #ffb0a0;
     color:#c94335;
     font-size:13.8px;
     font-weight:700;
-    letter-spacing:.08em;
-    white-space:nowrap;
+    letter-spacing:.04em;
+    line-height:1.45;
+    text-align:center;
+    white-space:pre-line;
+    overflow-wrap:break-word;
+    word-break:break-word;
     opacity:0;
     pointer-events:none;
     transition:opacity .22s, transform .22s;
@@ -1462,6 +1477,22 @@
   .card-pet .card-lv{color:#6a5ac0; font-weight:700}
   .card-evolution .card-icon{background:linear-gradient(180deg,#ffe9a8,#e0a244); color:#7a4a12}
   .card-main b{display:block; font-size:19px; letter-spacing:.03em}
+  .card-head{display:flex; align-items:center; flex-wrap:wrap; gap:6px}
+  .card-kind{
+    flex:none;
+    font-style:normal;
+    font-size:10px;
+    font-weight:800;
+    line-height:1.5;
+    letter-spacing:.08em;
+    padding:1.5px 7px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+  .card-kind.kind-weapon{background:rgba(240,121,95,.16); color:#c94335; border:1px solid rgba(240,121,95,.4)}
+  .card-kind.kind-skill{background:rgba(124,199,174,.2); color:#2c7a63; border:1px solid rgba(124,199,174,.5)}
+  .card-kind.kind-pet{background:rgba(154,143,216,.2); color:#5a4aa8; border:1px solid rgba(154,143,216,.5)}
+  .card-kind.kind-supply{background:rgba(242,191,98,.24); color:#8a5a12; border:1px solid rgba(242,191,98,.55)}
   .card-main small{display:block; margin-top:3px; font-size:13.5px; line-height:1.55; color:#8a6a54}
   .card-lv{
     align-self:start;
@@ -5167,14 +5198,15 @@
     el.nightTag.classList.toggle("show", game.hard);
     updateHud();
     updateBossBar();
+    const rcStart = game.runChallenge;
     showToast(
       (game.daily
         ? "每日挑战 · " + game.dailyMods.name + " · 按住拖动前进 · 轻点朝那边走一步"
         : (game.endless
           ? "无尽 · 按住拖动前进 · 轻点朝那边走一步"
           : (game.hard ? "加班 · 按住拖动前进 · 轻点朝那边走一步" : "按住拖动前进 · 轻点朝那边走一步"))) +
-      (game.runChallenge ? " · 本局挑战：" + game.runChallenge.name : ""),
-      1700
+      (rcStart ? "\n本局挑战：" + rcStart.name + " — " + rcStart.desc + "（完成 +20% 工资）" : ""),
+      rcStart ? 4200 : 1900
     );
     game.last = performance.now();
   }
@@ -5829,6 +5861,16 @@
     return { name: "工资", icon: "资", desc: "立刻获得 25 工资", lv: 0, art: INCENSE_ICON.art, bg: INCENSE_ICON.bg, tier: 1, evo: false, pips: cardIconPips(1) };
   }
 
+  function cardKindInfo(c) {
+    if (c.kind === "weapon" || c.kind === "evolution") {
+      const isSkill = SKILL_WEAPONS.includes(c.id);
+      return { type: isSkill ? "skill" : "weapon", label: isSkill ? "技能" : "武器" };
+    }
+    if (c.kind === "passive") return { type: "skill", label: "技能" };
+    if (c.kind === "pet") return { type: "pet", label: "宠物" };
+    return { type: "supply", label: "补给" };
+  }
+
   function renderCards() {
     const p = game.player;
     el.cards.innerHTML = "";
@@ -5841,6 +5883,7 @@
         else if (c.kind === "pet") owned = c.id === p.petKey ? (p.petLevel || 0) : 0;
       }
       const ownedHtml = owned > 0 ? '<span class="card-owned">已拥有 Lv.' + owned + "</span>" : "";
+      const kindInfo = cardKindInfo(c);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "card card-" + c.kind + (c.nearEvo ? " near-evo" : "");
@@ -5850,7 +5893,7 @@
           '<span class="card-pips">' + info.pips + "</span>" +
         "</span>" +
         ownedHtml +
-        '<span class="card-main"><b>' + info.name + "</b><small>" + info.desc + "</small></span>" +
+        '<span class="card-main"><span class="card-head"><b>' + info.name + '</b><em class="card-kind kind-' + kindInfo.type + '">' + kindInfo.label + "</em></span><small>" + info.desc + "</small></span>" +
         '<span class="card-lv">' +
           (c.kind === "incense" ? "补给" : c.kind === "evolution" ? "进化" :
             c.kind === "weapon" && SLOT_WEAPONS.includes(c.id)
