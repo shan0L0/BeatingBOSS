@@ -1657,6 +1657,62 @@
   .record-btn:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(120,62,40,.18)}
   .record-btn b{font-size:12.8px; letter-spacing:.08em}
   .record-btn span{font-size:9.5px; color:#a5714f; letter-spacing:.06em}
+  .round-btn.tutorial-btn{
+    color:#c94335;
+    border-color:rgba(240,121,95,.45);
+    background:linear-gradient(180deg,#fff6ec,#ffe4d2);
+  }
+  .tutorial-sheet{max-width:400px}
+  .tutorial-body{min-height:188px; margin-top:2px}
+  .tut-card{
+    display:flex; flex-direction:column; gap:9px;
+    padding:12px 13px 11px;
+    border-radius:14px;
+    border:1px dashed rgba(120,62,40,.25);
+    background:rgba(255,249,238,.82);
+  }
+  .tut-hero{display:flex; align-items:center; gap:11px}
+  .tut-ico{
+    flex:none;
+    width:46px; height:46px;
+    border-radius:14px;
+    display:grid; place-items:center;
+    font-family:"Songti SC","Noto Serif SC",serif;
+    font-size:23px; font-weight:900;
+    color:#fff8ee;
+    background:linear-gradient(180deg,#ff9a7f,#d9443b);
+    box-shadow:inset 0 -3px 0 rgba(120,20,20,.28), 0 3px 0 rgba(160,60,50,.18);
+  }
+  .tut-hero-txt b{display:block; font-size:16.5px; letter-spacing:.05em; color:#4a2f24}
+  .tut-hero-txt span{display:block; margin-top:2px; font-size:10.5px; letter-spacing:.04em; color:#a5714f}
+  .tut-desc{margin:0; font-size:13px; line-height:1.75; color:#6b4434}
+  .tut-tip{
+    margin:0;
+    padding:7px 10px;
+    border-radius:10px;
+    border-left:3px solid #e0a244;
+    background:rgba(242,191,98,.2);
+    font-size:11.2px;
+    line-height:1.6;
+    color:#8a5a2c;
+  }
+  .tut-keys{display:flex; flex-wrap:wrap; gap:6px}
+  .tut-keys span{
+    padding:2px 8px;
+    border-radius:999px;
+    background:rgba(255,255,255,.72);
+    border:1px solid rgba(120,62,40,.2);
+    font-size:10.4px;
+    color:#7a4530;
+    letter-spacing:.03em;
+  }
+  .tutorial-dots{display:flex; justify-content:center; align-items:center; gap:7px; margin:11px 0 12px}
+  .tutorial-dot{width:8px; height:8px; border-radius:50%; background:rgba(120,62,40,.22); border:0; padding:0; cursor:pointer}
+  .tutorial-dot.on{width:20px; border-radius:999px; background:#e8604f}
+  .tutorial-actions{display:flex; gap:8px}
+  .tutorial-actions .btn-buy{flex:1.55; font-size:13.8px; padding:13px 10px}
+  .tutorial-actions .btn-quiet{font-size:13px; padding:13px 8px}
+  .tutorial-actions .btn-quiet:disabled{opacity:.4; cursor:default}
   .record-list{display:flex; flex-direction:column; gap:8px; margin:4px 0 12px}
   .record-item{
     display:flex; align-items:center; gap:9px;
@@ -2036,7 +2092,7 @@
     <div class="room-title">
       <div class="room-title-row">
         <b id="roomLoc">家中</b>
-        <em class="ver-tag" id="verTag">v2.1</em>
+        <em class="ver-tag" id="verTag">v2.2</em>
       </div>
       <span id="roomTitleHint">点地面走路 · 往右出门逛店铺</span>
     </div>
@@ -2058,6 +2114,9 @@
 
     <div class="top-actions">
       <div class="incense-chip"><span>工资</span><b id="incenseText">0</b></div>
+      <button class="round-btn tutorial-btn" id="tutorialBtn" type="button" aria-label="新手教程" title="新手教程">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 1 1 3.8 2.5c-.8.4-1.2.9-1.2 1.8"/><circle cx="12" cy="17" r=".7" fill="currentColor" stroke="none"/></svg>
+      </button>
       <button class="round-btn" id="codexBtn" type="button" aria-label="图鉴">
         <svg viewBox="0 0 24 24"><path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M8 4v16"/><path d="M12 8h3M12 12h3"/></svg>
       </button>
@@ -2195,6 +2254,24 @@
     </div>
     <div class="codex-list" id="codexList"></div>
     <button class="btn-quiet" id="codexClose" type="button" style="width:100%">收起</button>
+  </div>
+</div>
+
+<!-- 新手教程弹层 -->
+<div class="sheet-bg" id="tutorialSheet">
+  <div class="sheet tutorial-sheet">
+    <div class="sheet-head">
+      <div class="sheet-art"><span class="codex-ico">?</span></div>
+      <h3>新手教程</h3>
+      <span class="lv" id="tutorialStepLabel">1 / 4</span>
+    </div>
+    <div class="tutorial-body" id="tutorialBody"></div>
+    <div class="tutorial-dots" id="tutorialDots"></div>
+    <div class="tutorial-actions">
+      <button class="btn-quiet" id="tutorialSkip" type="button">跳过</button>
+      <button class="btn-quiet" id="tutorialPrev" type="button">上一步</button>
+      <button class="btn-buy" id="tutorialNext" type="button">下一步</button>
+    </div>
   </div>
 </div>
 
@@ -2373,7 +2450,8 @@
       runs: 0, wins: 0, deaths: 0, timePlayed: 0, evolutions: 0, coffee: 0,
       doubleClaims: 0, revives: 0, shares: 0, adViews: 0, bossKills: 0, maxCombo: 0, cards: {}
     },
-    records: { endlessBest: 0, bestDps: 0, bestCombo: 0, bestKills: 0, bestHit: 0, bestTime: 0 }
+    records: { endlessBest: 0, bestDps: 0, bestCombo: 0, bestKills: 0, bestHit: 0, bestTime: 0 },
+    tutorialSeen: false
   };
 
   /* ============================================================
@@ -2426,6 +2504,7 @@
           if (typeof data.records[k] === "number" && isFinite(data.records[k])) meta.records[k] = data.records[k];
         });
       }
+      if (typeof data.tutorialSeen === "boolean") meta.tutorialSeen = data.tutorialSeen;
     } catch (_) {}
   }
 
@@ -3347,6 +3426,14 @@
     recordList: document.getElementById("recordList"),
     recordCount: document.getElementById("recordCount"),
     recordClose: document.getElementById("recordClose"),
+    tutorialBtn: document.getElementById("tutorialBtn"),
+    tutorialSheet: document.getElementById("tutorialSheet"),
+    tutorialBody: document.getElementById("tutorialBody"),
+    tutorialDots: document.getElementById("tutorialDots"),
+    tutorialStepLabel: document.getElementById("tutorialStepLabel"),
+    tutorialPrev: document.getElementById("tutorialPrev"),
+    tutorialNext: document.getElementById("tutorialNext"),
+    tutorialSkip: document.getElementById("tutorialSkip"),
     growthSheet: document.getElementById("growthSheet"),
     growthClose: document.getElementById("growthClose"),
     growthIncense: document.getElementById("growthIncense"),
@@ -4536,6 +4623,120 @@
   if (el.recordSheet) el.recordSheet.addEventListener("click", (e) => { if (e.target === el.recordSheet) el.recordSheet.classList.remove("show"); });
 
   /* ============================================================
+     新手教程
+  ============================================================ */
+  const TUTORIAL_STEPS = [
+    {
+      icon: "走",
+      title: "拖动走位，武器自动打",
+      sub: "操作：虚拟摇杆 / 键盘",
+      keys: ["手机：左下角摇杆", "电脑：WASD / 方向键", "武器自动出手"],
+      desc: "按住屏幕拖动虚拟摇杆移动角色，电脑可以用 WASD 或方向键。不用手动瞄准，武器会自动攻击附近的上司，你只需要专心走位，躲开红圈和弹幕。",
+      tip: "精力归零就会下班失败；地上的咖啡可以回复精力，撑到倒计时结束就能下班拿工资。"
+    },
+    {
+      icon: "升",
+      title: "升级三选一，收集武器",
+      sub: "武器占槽 · 技能被动",
+      keys: ["红标「武器」占槽位", "绿标「技能」不占槽", "凑齐可进化"],
+      desc: "击败上司会掉经验咖啡豆，升职后时间暂停并三选一。带「武器」标签的会占用下方武器槽，带「技能」标签的是被动强化；条件凑齐后还能进化成更强的形态。",
+      tip: "选卡和暂停的时候连斩不会断，可以慢慢挑；右侧大招攒满后点击能清屏解围。"
+    },
+    {
+      icon: "斩",
+      title: "连斩越杀越猛，别断连",
+      sub: "2 秒内连续击杀",
+      keys: ["连斩越高越红", "受伤会断连", "大老板掉落大量经验"],
+      desc: "2 秒内连续击败上司会累计连斩，连斩越高徽章越大、越红、抖得越厉害（有上限）。受伤或超时会断连；击败大老板能拿到大量经验。",
+      tip: "倒计时结束即可下班；想挑战更久，可以在主页选择无尽模式或每日挑战。"
+    },
+    {
+      icon: "薪",
+      title: "赚工资，局外变强",
+      sub: "成长 · 宠物 · 记录",
+      keys: ["成长升人设/家居", "宠物管理带宠物", "记录板看最佳成绩"],
+      desc: "每局结算会获得工资：在主页左上「成长」升级人设和家居，在「宠物管理」领养、喂粮并携带宠物出战，「记录板」会保存你的最佳成绩，「图鉴」「成就」记录收集进度。",
+      tip: "以后想复习操作，随时点击主页右上角的「？」新手教程图标即可。"
+    }
+  ];
+  let tutorialIdx = 0;
+  let tutorialFirstTime = false;
+  let tutorialAutoOpen = false;
+
+  function renderTutorial() {
+    if (!el.tutorialBody) return;
+    const st = TUTORIAL_STEPS[tutorialIdx];
+    const last = tutorialIdx === TUTORIAL_STEPS.length - 1;
+    el.tutorialBody.innerHTML =
+      '<div class="tut-card">' +
+        '<div class="tut-hero">' +
+          '<span class="tut-ico">' + st.icon + '</span>' +
+          '<span class="tut-hero-txt"><b>' + st.title + '</b><span>' + st.sub + '</span></span>' +
+        '</div>' +
+        '<div class="tut-keys">' + st.keys.map((k) => '<span>' + k + '</span>').join("") + '</div>' +
+        '<p class="tut-desc">' + st.desc + '</p>' +
+        '<p class="tut-tip">' + st.tip + '</p>' +
+      '</div>';
+    if (el.tutorialDots) {
+      el.tutorialDots.innerHTML = TUTORIAL_STEPS.map((_, i) =>
+        '<button class="tutorial-dot' + (i === tutorialIdx ? ' on' : '') + '" data-i="' + i + '" type="button" aria-label="第 ' + (i + 1) + ' 步"></button>'
+      ).join("");
+    }
+    if (el.tutorialStepLabel) el.tutorialStepLabel.textContent = (tutorialIdx + 1) + " / " + TUTORIAL_STEPS.length;
+    if (el.tutorialPrev) el.tutorialPrev.disabled = tutorialIdx === 0;
+    if (el.tutorialNext) {
+      el.tutorialNext.textContent = last
+        ? (tutorialFirstTime ? "去上班！" : "我知道了")
+        : "下一步";
+    }
+    if (el.tutorialSkip) el.tutorialSkip.style.display = last ? "none" : "";
+  }
+
+  function openTutorial(firstTime) {
+    tutorialFirstTime = !!firstTime;
+    tutorialIdx = 0;
+    renderTutorial();
+    if (el.tutorialSheet) el.tutorialSheet.classList.add("show");
+    playPop();
+  }
+
+  function closeTutorial(startAfter) {
+    if (el.tutorialSheet) el.tutorialSheet.classList.remove("show");
+    if (!meta.tutorialSeen) {
+      meta.tutorialSeen = true;
+      saveMeta();
+    }
+    if (startAfter) startRun();
+  }
+
+  if (el.tutorialBtn) el.tutorialBtn.addEventListener("click", () => {
+    tutorialAutoOpen = false;
+    openTutorial(false);
+  });
+  if (el.tutorialNext) el.tutorialNext.addEventListener("click", () => {
+    if (tutorialIdx >= TUTORIAL_STEPS.length - 1) {
+      closeTutorial(tutorialFirstTime);
+    } else {
+      tutorialIdx += 1;
+      renderTutorial();
+      playPop();
+    }
+  });
+  if (el.tutorialPrev) el.tutorialPrev.addEventListener("click", () => {
+    if (tutorialIdx > 0) { tutorialIdx -= 1; renderTutorial(); playPop(); }
+  });
+  if (el.tutorialSkip) el.tutorialSkip.addEventListener("click", () => closeTutorial(false));
+  if (el.tutorialDots) el.tutorialDots.addEventListener("click", (e) => {
+    const dot = e.target && e.target.closest ? e.target.closest(".tutorial-dot") : null;
+    if (!dot) return;
+    const i = parseInt(dot.getAttribute("data-i"), 10);
+    if (isFinite(i) && i >= 0 && i < TUTORIAL_STEPS.length) { tutorialIdx = i; renderTutorial(); playPop(); }
+  });
+  if (el.tutorialSheet) el.tutorialSheet.addEventListener("click", (e) => {
+    if (e.target === el.tutorialSheet) closeTutorial(false);
+  });
+
+  /* ============================================================
      尺寸 / 背景
   ============================================================ */
   function resize() {
@@ -5451,6 +5652,7 @@
     closeSheet();
     el.upSheet.classList.remove("show");
     el.achSheet.classList.remove("show");
+    if (el.tutorialSheet) el.tutorialSheet.classList.remove("show");
     el.roomScreen.classList.add("hidden");
     setHudVisible(true);
     hideScreens();
@@ -14570,6 +14772,7 @@
   renderRoom();
   renderMode();
   showRoom();
+  if (!meta.tutorialSeen) openTutorial(true);
   game.last = performance.now();
   requestAnimationFrame(loop);
 
