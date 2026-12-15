@@ -2377,6 +2377,389 @@
   .timer{ text-shadow:0 3px 0 rgba(70,40,36,.75), 0 0 3px rgba(36,24,22,.9), 0 0 20px rgba(255,180,120,.3); }
   .timer.endless{ text-shadow:0 3px 0 rgba(22,70,58,.8), 0 0 3px rgba(14,44,38,.9), 0 0 20px rgba(140,240,210,.35); }
   .timer.ending{ text-shadow:0 3px 0 rgba(110,44,36,.82), 0 0 3px rgba(64,22,18,.9), 0 0 20px rgba(255,120,90,.45); }
+
+  /* ════════════════════════════════════════════════════════════
+     美术统一升级 Art Pass：奶油暖光 × 都市夜色
+     · 调色板：奶油纸 #fff4e4 / 珊瑚红 #e8604f / 蜂蜜金 #f2bf62 / 薄荷 #8fd3bd / 夜靛 #1b1733
+     · 场景：每个场景都有明确光源（吊灯 / 路灯 / 店铺门头）→ 光池 + 投影，夜景靠“亮处更亮”拉层次
+     · UI：纸质组件统一 顶部高光 + 底部厚边 + 内描边；标题在街道/夜景自动换浅色
+     ════════════════════════════════════════════════════════════ */
+
+  /* ---------- A1. 小家 · 壁纸与墙裙 ---------- */
+  .home .wall{
+    background:
+      radial-gradient(56% 46% at 47% 2%, rgba(255,251,238,.88), rgba(255,241,216,.30) 46%, transparent 74%),
+      radial-gradient(120% 90% at 8% 0%, rgba(255,255,255,.30), transparent 56%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.19) 0 3px, transparent 3px 44px),
+      repeating-linear-gradient(90deg, rgba(196,112,84,.065) 0 22px, transparent 22px 44px),
+      radial-gradient(circle at 22px 22px, rgba(255,255,255,.14) 0 2.2px, transparent 2.8px) 0 0/44px 44px,
+      linear-gradient(180deg, #ffe9d5 0%, #f9d1b5 56%, #eab393 100%);
+  }
+  .wall-panel{
+    position:absolute; left:0; right:0; bottom:0; height:100px;
+    background:
+      linear-gradient(180deg, rgba(255,249,238,.95) 0 6px, rgba(176,110,76,.42) 6px 9px, transparent 9px),
+      repeating-linear-gradient(90deg, rgba(140,74,48,.16) 0 2px, transparent 2px 40px),
+      linear-gradient(180deg, #e9ae8e 0%, #e0a080 55%, #d59473 100%);
+    box-shadow:inset 0 12px 14px rgba(255,240,220,.28), inset 0 -16px 20px rgba(120,62,40,.16);
+    pointer-events:none;
+  }
+  .home .wall::before{
+    background:linear-gradient(180deg, rgba(255,252,244,.95), rgba(255,242,224,.18));
+    box-shadow:0 3px 0 rgba(176,110,76,.28), 0 6px 10px rgba(120,62,40,.12);
+  }
+  .home .wall::after{
+    background:linear-gradient(180deg,#d9a073,#b97b4f 55%,#985d39);
+    border-top:2px solid rgba(255,242,224,.65);
+    box-shadow:0 5px 9px rgba(90,45,24,.30);
+  }
+
+  /* ---------- A2. 小家 · 窗景 / 窗帘 / 电视 / 吊灯 ---------- */
+  .home .window{
+    background:
+      radial-gradient(24% 19% at 71% 24%, #fffbe2 0 46%, rgba(255,242,176,.36) 48% 70%, transparent 72%),
+      radial-gradient(64% 42% at 71% 25%, rgba(255,238,170,.30), transparent 72%),
+      repeating-linear-gradient(90deg, #1b1530 0 13px, transparent 13px 21px) 0 100%/100% 20% no-repeat,
+      linear-gradient(180deg, transparent 0 84%, #1b1530 84% 100%),
+      radial-gradient(120% 90% at 30% 100%, #5b4468 0%, #2f2446 58%, #1a1428 100%);
+    box-shadow:0 8px 0 rgba(120,62,40,.28), 0 15px 24px rgba(90,44,24,.24), inset 0 0 26px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .room-screen[data-phase="day"] .home .window{
+    background:
+      radial-gradient(30% 26% at 74% 22%, #fffbe0 0 34%, rgba(255,246,180,.35) 35% 62%, transparent 64%),
+      radial-gradient(46% 20% at 20% 64%, rgba(255,255,255,.95) 0 40%, transparent 42%),
+      radial-gradient(38% 18% at 46% 56%, rgba(255,255,255,.86) 0 40%, transparent 42%),
+      radial-gradient(34% 16% at 74% 72%, rgba(255,255,255,.72) 0 40%, transparent 42%),
+      repeating-linear-gradient(90deg, rgba(92,150,196,.55) 0 12px, transparent 12px 18px) 0 92%/100% 12% no-repeat,
+      linear-gradient(180deg, transparent 0 84%, #8fd0a0 84% 92%, #62b189 92% 100%),
+      linear-gradient(180deg,#45a0ee 0%, #86ccff 55%, #d6f0ff 100%);
+    box-shadow:0 8px 0 rgba(120,62,40,.28), 0 15px 24px rgba(90,44,24,.20), inset 0 0 18px rgba(30,80,120,.22);
+  }
+  .room-screen[data-phase="dusk"] .home .window{
+    background:
+      radial-gradient(42% 34% at 70% 64%, #ffe3a4 0 26%, rgba(255,190,110,.32) 27% 56%, transparent 57%),
+      radial-gradient(62% 42% at 70% 65%, rgba(255,160,100,.30), transparent 70%),
+      repeating-linear-gradient(90deg, #35213f 0 13px, transparent 13px 21px) 0 100%/100% 22% no-repeat,
+      linear-gradient(180deg, transparent 0 88%, #2c1c3a 88% 100%),
+      linear-gradient(180deg,#33285e 0%, #7a4273 40%, #d86e5c 68%, #ffbe7a 100%);
+  }
+  .home .tv{
+    background:linear-gradient(180deg,#42536f,#222d42);
+    box-shadow:0 7px 0 rgba(120,62,40,.24), 0 12px 18px rgba(70,34,18,.22), inset 0 0 16px rgba(0,0,0,.35), 0 0 0 1px rgba(255,220,180,.10);
+  }
+  .home .tv::before{
+    inset:11% 9%;
+    border-radius:5px;
+    background:
+      linear-gradient(112deg, rgba(255,255,255,.36) 0 16%, transparent 17% 100%),
+      radial-gradient(circle at 72% 30%, #fff4b8 0 11%, rgba(255,244,184,.35) 12% 22%, transparent 23%),
+      linear-gradient(180deg, transparent 0 58%, #63a67e 58% 72%, #3f7d60 72% 100%),
+      linear-gradient(180deg, #6fc0f2 0%, #c9ecff 62%, #ffe7c0 100%);
+    box-shadow:0 0 12px rgba(140,200,255,.35);
+  }
+  .room-screen[data-phase="night"] .home .tv::before{ filter:brightness(.72) saturate(.9); }
+  .hang-lamp.l1::after{
+    content:"";
+    position:absolute; left:50%; top:14px; width:300px; height:300px;
+    transform:translate(-50%, -14%);
+    background:radial-gradient(circle at 50% 30%, rgba(255,238,200,.55), rgba(255,216,160,.22) 38%, rgba(255,216,160,0) 68%);
+    pointer-events:none;
+  }
+  .curtain{
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.20) 0 3px, transparent 3px 10px),
+      linear-gradient(180deg, rgba(255,255,255,.24), transparent 22%),
+      linear-gradient(180deg,#f39a86,#d87362 76%,#bd5a4c);
+    box-shadow:0 5px 10px rgba(90,40,30,.26), inset -4px 0 7px rgba(120,40,34,.24), inset 2px 0 0 rgba(255,236,220,.35);
+  }
+
+  /* ---------- A3. 小家 · 木地板 / 地毯 ---------- */
+  .home .floor{
+    background:
+      radial-gradient(62% 72% at 46% 2%, rgba(255,243,216,.62), rgba(255,236,205,.22) 42%, transparent 68%),
+      radial-gradient(70% 90% at 24% 8%, rgba(255,246,225,.26), transparent 62%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.085) 0 34px, rgba(96,52,28,.075) 34px 68px),
+      repeating-linear-gradient(90deg, rgba(88,48,26,.28) 0 2px, transparent 2px 68px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.10) 0 2px, transparent 2px 44px),
+      linear-gradient(180deg, #dca471 0%, #c68a5d 52%, #aa6d48 100%);
+    box-shadow:inset 0 20px 28px rgba(80,38,20,.30);
+  }
+  .home .floor::before{
+    background:
+      linear-gradient(112deg, rgba(255,248,230,.16) 0 26%, transparent 27% 58%, rgba(255,248,230,.10) 59% 70%, transparent 71%),
+      radial-gradient(46% 60% at 24% 12%, rgba(255,246,225,.24), transparent 70%);
+  }
+  .home .rug{
+    background:
+      radial-gradient(52% 40% at 38% 30%, rgba(255,255,255,.32), transparent 70%),
+      radial-gradient(closest-side, #ffe6d2 0 42%, #f9c1a4 42% 56%, #eba383 56% 70%, #f5cdb0 70% 84%, #e79a7c 84% 100%);
+    border:3px solid rgba(255,246,232,.68);
+    box-shadow:0 12px 22px rgba(80,38,20,.28), inset 0 0 0 7px rgba(255,255,255,.16), inset 0 -10px 18px rgba(170,86,60,.18);
+  }
+  .home .rug::before{
+    content:""; position:absolute; inset:16%; border-radius:50%;
+    border:2px dashed rgba(224,124,96,.42);
+  }
+  .home .table{
+    background:linear-gradient(180deg,#e8b98b,#c2885a 62%,#a06940);
+    box-shadow:0 6px 0 rgba(100,54,28,.25), 0 10px 18px rgba(70,32,16,.24), inset 0 2px 0 rgba(255,255,255,.42);
+  }
+  .home .shelf{
+    background:linear-gradient(180deg,#e2ad80,#bb7f52 60%,#9a623c);
+    box-shadow:0 7px 0 rgba(98,55,30,.30), 0 14px 18px rgba(70,35,18,.20), inset 0 2px 0 rgba(255,255,255,.42);
+  }
+
+  /* ---------- B1. 街道 · 天空 / 云 / 远景空气感 ---------- */
+  .street-sky{
+    background:
+      radial-gradient(64% 30% at 50% 86%, rgba(255,166,118,.46), transparent 72%),
+      radial-gradient(circle at 9% 11%, rgba(255,255,255,.85) 0 1.3px, transparent 2px),
+      radial-gradient(circle at 22% 20%, rgba(255,255,255,.55) 0 1.1px, transparent 1.8px),
+      radial-gradient(circle at 31% 7%, rgba(255,255,255,.8) 0 1.4px, transparent 2.1px),
+      radial-gradient(circle at 47% 14%, rgba(255,255,255,.5) 0 1.1px, transparent 1.8px),
+      radial-gradient(circle at 58% 4%, rgba(255,255,255,.72) 0 1.2px, transparent 1.9px),
+      radial-gradient(circle at 66% 19%, rgba(255,255,255,.5) 0 1px, transparent 1.6px),
+      radial-gradient(circle at 88% 9%, rgba(255,255,255,.8) 0 1.3px, transparent 2px),
+      radial-gradient(circle at 96% 24%, rgba(255,255,255,.5) 0 1.1px, transparent 1.8px),
+      linear-gradient(180deg,#211838 0%, #3b2d5c 30%, #73477a 52%, #c56d7e 66%, #f2a67f 78%, #ffd3a4 87%);
+  }
+  .street-sky::before{
+    box-shadow:0 0 46px 16px rgba(255,230,170,.26), 0 0 0 14px rgba(255,232,170,.06);
+  }
+  .street-sky::after{
+    top:8%; height:30%;
+    background:
+      radial-gradient(34% 55% at 12% 44%, rgba(255,240,228,.22), transparent 72%),
+      radial-gradient(28% 48% at 34% 34%, rgba(255,240,228,.16), transparent 72%),
+      radial-gradient(30% 52% at 60% 48%, rgba(255,240,228,.18), transparent 72%),
+      radial-gradient(36% 58% at 86% 38%, rgba(255,240,228,.14), transparent 72%),
+      linear-gradient(180deg, transparent 0 80%, rgba(255,176,124,.20) 90%, transparent 100%);
+    background-repeat:repeat-x;
+    background-size:520px 100%;
+  }
+  .room-screen[data-phase="day"] .street-sky{
+    background:
+      radial-gradient(40% 26% at 78% 5%, rgba(255,250,214,.64), transparent 70%),
+      radial-gradient(60% 24% at 20% 90%, rgba(255,255,255,.52), transparent 72%),
+      linear-gradient(180deg,#3b93e4 0%, #6cbdEE 34%, #b2e1fb 62%, #e8f7ff 84%, #fdf3dd 100%);
+  }
+  .room-screen[data-phase="day"] .street-sky::before{
+    box-shadow:0 0 58px 24px rgba(255,246,190,.42), 0 0 0 16px rgba(255,246,190,.16);
+  }
+  .street-far::after, .street-mid::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+  }
+  .street-far::after{ background:linear-gradient(180deg, transparent 46%, rgba(255,180,130,.20) 100%); }
+  .street-mid::after{ background:linear-gradient(180deg, transparent 60%, rgba(255,170,120,.16) 100%); }
+  .room-screen[data-phase="day"] .street-far::after{ background:linear-gradient(180deg, transparent 46%, rgba(255,250,236,.42) 100%); }
+  .room-screen[data-phase="day"] .street-mid::after{ background:linear-gradient(180deg, transparent 60%, rgba(255,250,236,.28) 100%); }
+
+  /* ---------- B2. 街道 · 人行道 / 路灯光池 / 灯柱 ---------- */
+  .street-walk{
+    background:
+      linear-gradient(180deg, rgba(255,236,208,.36) 0, transparent 9%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.055) 0 2px, transparent 2px 96px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 2px, transparent 2px 48px),
+      repeating-linear-gradient(90deg, rgba(74,44,40,.20) 0 2px, transparent 2px 96px),
+      linear-gradient(180deg,#5e455a 0, #a67a6e 6%, #d3a487 8%, #bd8566 40%, #96664e 100%);
+    box-shadow:inset 0 16px 24px rgba(40,20,30,.30);
+  }
+  .street-walk::before{
+    background:linear-gradient(180deg, rgba(255,238,214,.62), rgba(80,44,36,.36));
+    box-shadow:0 2px 0 rgba(60,32,26,.30), 0 4px 7px rgba(40,20,25,.26);
+  }
+  .street-walk::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 86px 26px at 0% 24%, rgba(255,212,130,.34), transparent 72%) 294px 0/280px 100% repeat-x,
+      radial-gradient(ellipse 40px 14px at 0% 24%, rgba(255,236,190,.32), transparent 72%) 294px 0/280px 100% repeat-x;
+  }
+  .room-screen[data-phase="day"] .street-walk::after{ opacity:.18; }
+  .room-screen[data-phase="dusk"] .street-walk::after{ opacity:.62; }
+  .street-lamp::before{
+    background:linear-gradient(90deg,#6a5878,#3a2e50 55%,#241c36);
+    border-radius:4px 4px 2px 2px;
+    box-shadow:0 2px 0 4px rgba(20,12,24,.24), inset 1px 0 0 rgba(255,220,200,.22);
+  }
+  .street-lamp::after{
+    background:radial-gradient(circle at 50% 38%, #fffbe8 0 22%, #ffe19a 44%, rgba(255,200,105,.46) 66%, transparent 74%);
+    box-shadow:0 0 26px 10px rgba(255,208,120,.30);
+  }
+  .street-lamp i{
+    position:absolute; left:50%; top:22px; width:150px; height:200px;
+    transform:translateX(-50%);
+    background:linear-gradient(180deg, rgba(255,220,150,.34), rgba(255,214,140,.10) 58%, rgba(255,214,140,0) 92%);
+    clip-path:polygon(43% 0, 57% 0, 100% 100%, 0 100%);
+    filter:blur(3px);
+    pointer-events:none;
+    transition:opacity .6s;
+  }
+  .room-screen[data-phase="day"] .street-lamp i{ opacity:0; }
+  .room-screen[data-phase="dusk"] .street-lamp i{ opacity:.5; }
+
+  /* ---------- B3. 街道 · 店铺门面 ---------- */
+  .venue{
+    filter:drop-shadow(0 12px 10px rgba(20,10,25,.30));
+  }
+  .venue::before{
+    content:""; position:absolute; left:50%; bottom:-13px; width:64%; height:15px;
+    transform:translateX(-50%);
+    border-radius:3px 3px 9px 9px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.38), transparent 46%),
+      linear-gradient(180deg, #c9a68e, #9c7a66);
+    border:1.5px solid rgba(60,34,40,.35);
+    border-top:0;
+    box-shadow:0 4px 6px rgba(20,10,25,.22);
+    z-index:-2;
+  }
+  .venue .v-roof{
+    position:relative;
+    height:24px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.36), transparent 52%),
+      linear-gradient(180deg, transparent 68%, rgba(60,20,30,.24) 100%),
+      repeating-linear-gradient(90deg, var(--vc,#e8604f) 0 24px, #fff4e4 24px 48px);
+    border-radius:18px 18px 7px 7px;
+    border:2.5px solid #5b2c30;
+    border-bottom:0;
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.32), 0 4px 0 rgba(40,20,25,.16);
+  }
+  .venue .v-roof::after{
+    content:""; position:absolute; left:-2.5px; right:-2.5px; top:100%; height:11px;
+    background:
+      radial-gradient(circle at 12px 0, var(--vc,#e8604f) 0 10px, transparent 10.6px) 0 0/48px 11px repeat-x,
+      radial-gradient(circle at 36px 0, #fff4e4 0 10px, transparent 10.6px) 0 0/48px 11px repeat-x;
+    filter:drop-shadow(0 2px 2px rgba(40,20,25,.30));
+    pointer-events:none;
+  }
+  .venue .v-body{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.46), transparent 22%),
+      repeating-linear-gradient(90deg, rgba(190,130,90,.11) 0 2px, transparent 2px 28px),
+      linear-gradient(180deg,#ffefdc,#f2cba3);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.24), inset 0 -8px 12px rgba(140,85,50,.26), inset 0 8px 10px rgba(120,70,45,.12);
+  }
+  .venue .v-sign{
+    background:linear-gradient(180deg, #fffdf7, #fff0d9);
+    border-color:rgba(120,70,45,.32);
+    box-shadow:0 2px 0 rgba(120,70,45,.20), inset 0 1px 0 #fff, inset 0 -2px 0 rgba(190,130,80,.12);
+  }
+  .venue .v-sign i{
+    background:linear-gradient(180deg, rgba(255,255,255,.40), rgba(255,255,255,0) 48%), var(--vc,#e8604f);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.36), inset 0 -3px 0 rgba(60,26,26,.24), 0 1px 2px rgba(60,26,26,.28);
+    border-color:rgba(60,26,26,.36);
+  }
+  .venue .v-sign b{ text-shadow:0 1px 0 rgba(255,255,255,.7); }
+  .venue .v-window{
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.16) 0 16%, transparent 17%),
+      linear-gradient(180deg, rgba(86,120,158,.94), rgba(44,60,92,.95));
+    box-shadow:inset 0 0 14px rgba(0,0,0,.40), 0 2px 0 rgba(255,255,255,.18), inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  .room-screen[data-phase="night"] .venue .v-window{
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.18) 0 16%, transparent 17%),
+      linear-gradient(180deg, rgba(74,104,142,.95), rgba(32,46,76,.96));
+    box-shadow:inset 0 0 14px rgba(0,0,0,.42), 0 2px 0 rgba(255,255,255,.18), 0 0 20px rgba(255,214,140,.20);
+  }
+  .room-screen[data-phase="day"] .venue .v-window{
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.22) 0 16%, transparent 17%),
+      linear-gradient(180deg, rgba(110,158,204,.92), rgba(66,102,148,.94));
+  }
+  .venue-item{
+    background:linear-gradient(180deg,#fffbf4,#ffeacf);
+    box-shadow:0 3px 0 #8e5c40, inset 0 1px 0 #fff, inset 0 -2px 0 rgba(190,130,80,.14);
+  }
+  .venue-item .art{ filter:drop-shadow(0 2px 1.5px rgba(120,70,40,.22)); }
+  .venue-shop-btn{
+    box-shadow:0 3px 0 #9a6a22, inset 0 1px 0 rgba(255,255,255,.75), inset 0 -2px 0 rgba(170,100,20,.16);
+  }
+
+  /* ---------- B4. 街道 · 顶部渐隐 & 浅色标题 ---------- */
+  .life-view::before{
+    content:""; position:absolute; left:0; right:0; top:0; height:148px; z-index:4; pointer-events:none;
+    background:linear-gradient(180deg, rgba(26,16,36,.38), rgba(26,16,36,.15) 54%, rgba(26,16,36,0));
+  }
+  .room-screen[data-phase="day"] .life-view::before{
+    background:linear-gradient(180deg, rgba(18,46,86,.24), rgba(18,46,86,.08) 54%, rgba(18,46,86,0));
+  }
+  .room-screen:not([data-loc="home"]) .room-title b{
+    color:#fff9ee;
+    text-shadow:0 2px 0 rgba(36,22,50,.55), 0 0 14px rgba(36,22,50,.42);
+  }
+  .room-screen:not([data-loc="home"]) .room-title span{
+    color:#ffead4;
+    text-shadow:0 1px 2px rgba(36,22,50,.62);
+  }
+  .room-screen:not([data-loc="home"]) .room-title .ver-tag{
+    color:#fff3e0; background:rgba(40,28,56,.46); border-color:rgba(255,240,220,.36);
+  }
+  .room-title .ver-tag{
+    background:linear-gradient(180deg,#fffaf1,#f7e3ca);
+    box-shadow:0 1px 0 rgba(120,62,40,.14), inset 0 1px 0 #fff;
+  }
+  .room-title b{ text-shadow:0 1px 0 rgba(255,246,234,.6); }
+
+  /* ---------- C. 通用纸质 UI 质感 ---------- */
+  .incense-chip, .round-btn, .mode-pill:not(.active){
+    background:linear-gradient(180deg,#fffbf3,#f9e6cd);
+    box-shadow:0 3px 0 rgba(120,62,40,.20), inset 0 1px 0 #fff;
+  }
+  .growth-btn, .record-btn{
+    background:linear-gradient(180deg, rgba(255,251,243,.97), rgba(250,231,207,.96));
+    box-shadow:0 3px 0 rgba(120,62,40,.22), 0 8px 14px rgba(80,40,20,.12), inset 0 1px 0 #fff;
+  }
+  .home-pet-btn, .persona-home-btn{
+    box-shadow:0 3px 0 rgba(120,62,40,.22), 0 8px 14px rgba(80,40,20,.12), inset 0 1px 0 rgba(255,255,255,.8);
+  }
+  .mode-pill.active{
+    background:linear-gradient(180deg,#6b4637,#3f271e);
+    border-color:#3a231b;
+    color:#fff4e4;
+    box-shadow:0 3px 0 rgba(40,20,12,.32), inset 0 1px 0 rgba(255,220,190,.24);
+  }
+  .start-plaque{
+    background:
+      linear-gradient(112deg, transparent 0 40%, rgba(255,255,255,.34) 50%, transparent 60%) -180px 0/130px 100% no-repeat,
+      radial-gradient(100% 130% at 20% 0%, rgba(255,255,255,.36), transparent 60%),
+      linear-gradient(180deg,#f47e62 0%, #e95a45 52%, #d4493a 100%);
+    animation:plaqueShine 4.4s ease-in-out infinite;
+  }
+  .start-plaque.endless{
+    background:
+      linear-gradient(112deg, transparent 0 40%, rgba(255,255,255,.34) 50%, transparent 60%) -180px 0/130px 100% no-repeat,
+      radial-gradient(100% 130% at 20% 0%, rgba(255,255,255,.36), transparent 60%),
+      linear-gradient(180deg,#74cdb3 0%, #52ab92 52%, #3f9b84 100%);
+  }
+  @keyframes plaqueShine{
+    0%, 52%{ background-position:-180px 0, 0 0, 0 0; }
+    88%, 100%{ background-position:480px 0, 0 0, 0 0; }
+  }
+
+  .incense-chip span::before{
+    content:""; display:inline-block; width:12px; height:12px; margin-right:4px; vertical-align:-1.5px;
+    border-radius:50%;
+    background:radial-gradient(circle at 36% 32%, #fff3c4 0 18%, #ffd15e 42%, #e09a2c 100%);
+    box-shadow:inset 0 0 0 1.5px rgba(160,96,20,.50), 0 1px 1px rgba(120,60,20,.28);
+  }
+  .growth-btn, .record-btn, .home-pet-btn, .persona-home-btn{
+    backdrop-filter:blur(6px) saturate(1.15);
+    -webkit-backdrop-filter:blur(6px) saturate(1.15);
+  }
+  .growth-btn, .record-btn{
+    background:linear-gradient(180deg, rgba(255,251,243,.90), rgba(250,231,207,.86));
+  }
+  .home-pet-btn, .persona-home-btn{
+    background:linear-gradient(180deg, rgba(255,250,242,.90), rgba(248,229,205,.86));
+  }
+  /* ---------- D. 局内 HUD：精力条限宽，让开居中计时器（不改 width 本体） ---------- */
+  .hp-wrap{ max-width:126px; }
+  .bottom-note{
+    color:rgba(255,242,228,.82);
+    text-shadow:0 1px 2px rgba(60,28,18,.55), 0 0 6px rgba(60,28,18,.35);
+  }
 </style>
 </head>
 <body>
@@ -2388,6 +2771,7 @@
         <!-- 小家 -->
         <div class="home" id="lifeHome">
           <div class="wall">
+            <div class="wall-panel"></div>
             <div class="window"><i></i></div>
             <div class="curtain c-left"></div>
             <div class="curtain c-right"></div>
@@ -4288,7 +4672,7 @@
     let html = "";
     for (let i = 0; i < VENUES.length - 1; i++) {
       const px = VENUES[i].x + 254 - HOME_W;
-      html += '<div class="street-prop street-lamp" style="left:' + px + 'px"></div>';
+      html += '<div class="street-prop street-lamp" style="left:' + px + 'px"><i></i></div>';
     }
     for (const v of VENUES) {
       html += '<div class="venue' + (v.shop ? " shop shop-" + v.shop : "") + '" style="left:' + (v.x - HOME_W) + "px; --vc:" + v.vc + '">';
@@ -5568,7 +5952,7 @@
     for (let gy = 0; gy < 8; gy++) {
       for (let gx = 0; gx < 8; gx++) {
         const even = (gx + gy) % 2 === 0;
-        c.fillStyle = even ? "rgba(255,255,255,.34)" : "rgba(150,172,196,.10)";
+        c.fillStyle = even ? "rgba(255,255,255,.27)" : "rgba(150,172,196,.075)";
         c.fillRect(gx * tile, gy * tile, tile, tile);
         if ((gx * 3 + gy) % 4 === 0) {
           c.fillStyle = "rgba(128,158,188,.06)";
@@ -6094,6 +6478,75 @@
       ctx.fillStyle = "rgba(24,36,74," + (0.20 * w.night).toFixed(3) + ")";
       ctx.fillRect(x, y, ww, hh);
     }
+    // 美术升级：黄昏斜阳暖光 + 夜晚灯光光池（日光灯管 / 主角台灯），让夜景“暗处更暗、亮处更亮”
+    if (w.dusk > 0.002) {
+      ctx.globalCompositeOperation = "lighter";
+      const dg = ctx.createLinearGradient(camX, camY + H, camX + W, camY);
+      dg.addColorStop(0, "rgba(255,150,80," + (0.20 * w.dusk).toFixed(3) + ")");
+      dg.addColorStop(0.55, "rgba(255,120,90," + (0.07 * w.dusk).toFixed(3) + ")");
+      dg.addColorStop(1, "rgba(255,120,140,0)");
+      ctx.fillStyle = dg;
+      ctx.fillRect(x, y, ww, hh);
+    }
+    if (w.night > 0.002) {
+      ctx.globalCompositeOperation = "lighter";
+      // ① 视野内每盏日光灯在地上投下一团冷白光池
+      const tx0 = Math.floor(camX / TILE) - 1, ty0 = Math.floor(camY / TILE) - 1;
+      const tx1 = Math.floor((camX + W) / TILE) + 1, ty1 = Math.floor((camY + H) / TILE) + 1;
+      for (let ty = ty0; ty <= ty1; ty++) {
+        for (let tx = tx0; tx <= tx1; tx++) {
+          const layout = TILE_LAYOUTS[tileVariant(tx, ty)];
+          let hasLight = false;
+          for (const it of layout) {
+            if (it.t === "light") {
+              hasLight = true;
+              const lx = tx * TILE + it.x + it.w / 2, ly = ty * TILE + it.y + 14;
+              const rad = it.w * 1.85;
+              const lg = ctx.createRadialGradient(lx, ly, 6, lx, ly, rad);
+              lg.addColorStop(0, "rgba(200,224,255," + (0.44 * w.night).toFixed(3) + ")");
+              lg.addColorStop(0.42, "rgba(150,184,248," + (0.20 * w.night).toFixed(3) + ")");
+              lg.addColorStop(1, "rgba(120,150,230,0)");
+              ctx.fillStyle = lg;
+              ctx.beginPath();
+              ctx.ellipse(lx, ly + rad * 0.1, rad, rad * 0.84, 0, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (it.t === "pod") {
+              // ② 工位显示器还亮着：每台屏幕透出一小团彩色屏幕光
+              const sx = tx * TILE + it.x, sy = ty * TILE + it.y - 26;
+              const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, 64);
+              sg.addColorStop(0, it.c + "74");
+              sg.addColorStop(1, it.c + "00");
+              ctx.fillStyle = sg;
+              ctx.beginPath();
+              ctx.arc(sx, sy, 64, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          // 没有日光灯的瓦片补一团柔和的环境顶光，让夜班办公室亮暗有节奏而不是一片死黑
+          if (!hasLight) {
+            const ax = tx * TILE + 260, ay = ty * TILE + 290;
+            const ag = ctx.createRadialGradient(ax, ay, 8, ax, ay, 250);
+            ag.addColorStop(0, "rgba(168,194,250," + (0.18 * w.night).toFixed(3) + ")");
+            ag.addColorStop(1, "rgba(120,150,230,0)");
+            ctx.fillStyle = ag;
+            ctx.beginPath();
+            ctx.ellipse(ax, ay, 250, 206, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+      // ③ 主角身边的暖色台灯光晕：夜里也一眼看清自己在哪
+      const p = game.player;
+      if (p) {
+        const pulse = 0.92 + 0.08 * Math.sin(game.time * 2.6);
+        const pg = ctx.createRadialGradient(p.x, p.y, 10, p.x, p.y, 248 * pulse);
+        pg.addColorStop(0, "rgba(255,214,150," + (0.30 * w.night).toFixed(3) + ")");
+        pg.addColorStop(0.5, "rgba(255,190,120," + (0.13 * w.night).toFixed(3) + ")");
+        pg.addColorStop(1, "rgba(255,190,120,0)");
+        ctx.fillStyle = pg;
+        ctx.fillRect(p.x - 260, p.y - 260, 520, 520);
+      }
+    }
     ctx.restore();
   }
 
@@ -6106,6 +6559,19 @@
     vg.addColorStop(1, "rgba(30,40,56,.22)");
     c.fillStyle = vg;
     c.fillRect(0, 0, W, H);
+    // 美术升级：顶部 / 底部渐隐，HUD 与底部武器槽在白天明亮办公室、夜晚夜班都清晰
+    const topShade = c.createLinearGradient(0, 0, 0, 108);
+    topShade.addColorStop(0, "rgba(16,22,42,.32)");
+    topShade.addColorStop(0.55, "rgba(16,22,42,.13)");
+    topShade.addColorStop(1, "rgba(16,22,42,0)");
+    c.fillStyle = topShade;
+    c.fillRect(0, 0, W, 108);
+    const botShade = c.createLinearGradient(0, H - 116, 0, H);
+    botShade.addColorStop(0, "rgba(16,22,42,0)");
+    botShade.addColorStop(0.6, "rgba(16,22,42,.15)");
+    botShade.addColorStop(1, "rgba(16,22,42,.32)");
+    c.fillStyle = botShade;
+    c.fillRect(0, H - 116, W, 116);
     c.strokeStyle = "rgba(60,80,104,.18)";
     c.lineWidth = 1;
     c.strokeRect(9.5, 9.5, W - 19, H - 19);
@@ -15153,7 +15619,7 @@
     }
     let front = "";
     if (hs === "bun") {
-      front = `<path d="M13.5 16c0-7 4.6-11.5 10.5-11.5S34.5 9 34.5 16c-2.4-3.6-5.6-5-10.5-5s-8.1 1.4-10.5 5z" fill="${L.hair}"/><circle cx="24" cy="4.6" r="3.6" fill="${L.hair}" stroke="${L.hairDark}" stroke-width="1.4"/><circle cx="24" cy="4.6" r="1.5" fill="${L.hairTie}"/>`;
+      front = `<path d="M13.5 16c0-7 4.6-11.5 10.5-11.5S34.5 9 34.5 16c-2.4-3.6-5.6-5-10.5-5s-8.1 1.4-10.5 5z" fill="${L.hair}"/><circle cx="24" cy="4.6" r="3.6" fill="${L.hair}" stroke="${L.hairDark}" stroke-width="1.4"/>`;
     } else if (hs === "ponytail") {
       front = `<path d="M13.6 16.6c0-7 4.4-11.6 10.4-11.6S34.4 9.6 34.4 16.6c-2.4-2.8-4.8-4-8.6-4-2.2 0-4.2.5-5.8 1.4-2.6 1.3-4.6 2.3-6.4 2.6z" fill="${L.hair}"/><path d="M28.8 10.8c2.6 1.6 4 3.8 4.4 6.8-2-1.6-3.6-3.2-4.4-6.8z" fill="${L.hair}"/>`;
     } else if (hs === "spiky") {
@@ -15325,7 +15791,7 @@
     ctx.ellipse(0, R * 1.58, R * 1.0, R * 0.32, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 主角专属光晕 + 亮圈：和蓝灰色的怪堆拉开对比
+    // 主角专属光晕：和蓝灰色的怪堆拉开对比（不再画环绕人物的黄圈）
     const glowP = 0.5 + 0.5 * Math.sin(game.time * 4.6);
     const glowR = R * (2.1 + glowP * 0.3);
     const gr = ctx.createRadialGradient(0, R * 0.15, R * 0.5, 0, R * 0.15, glowR);
@@ -15336,11 +15802,6 @@
     ctx.beginPath();
     ctx.arc(0, R * 0.15, glowR, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "rgba(255,238,170," + (0.6 + glowP * 0.35).toFixed(3) + ")";
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.arc(0, -R * 0.02, R * 1.92 + glowP * 1.6, 0, Math.PI * 2);
-    ctx.stroke();
 
     // 无敌金圈
     if (p.iFrame > 1.0) {
