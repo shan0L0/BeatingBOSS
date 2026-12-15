@@ -2457,7 +2457,7 @@
     <div class="room-title">
       <div class="room-title-row">
         <b id="roomLoc">家中</b>
-        <em class="ver-tag" id="verTag">v3.5</em>
+        <em class="ver-tag" id="verTag">v3.6</em>
       </div>
       <span id="roomTitleHint">点地面走路 · 往右出门逛店铺</span>
     </div>
@@ -6841,6 +6841,8 @@
     game.incenseEarned = 0;
     game.killLineAt = Object.create(null);
     game.lastChatterAt = -99;
+    game.chatLineAt = Object.create(null);
+    game.chatTimer = 3.6 + RAND() * 3;
     ensureDailyReset();
     meta.stats.runs += 1;
     game.victory = false;
@@ -8606,46 +8608,19 @@
     if (game.particles.length > 380) game.particles.splice(0, game.particles.length - 380);
   }
 
-  // 敌人死亡：漫画爆炸星圈 + 搞笑台词 + 被打飞的小人 + 彩纸 + 卡通烟团
-  const DEATH_WORDS = [
-    "886！", "告辞！", "溜了溜了", "被优化了", "拜拜了您嘞", "下班咯！", "已离职", "咔嚓！", "芜湖～", "走你！", "飞咯！", "啪！",
-    "我还会回来的！", "老板再见！", "这破班不上了！", "我先润了！", "明天不去打卡了！", "打卡成功：已离职", "工位留给有缘人",
-    "别扣我全勤！", "下辈子不当打工人了！", "记得帮我关电脑！",
-    "我的工牌能带走吗？", "别把我踢出工作群！", "我的钉钉还在响！", "帮我删一下浏览记录！",
-    "记得给我烧份双休！", "年终奖还没发呢！", "我的工位费还没退！", "帮我把日报提交了！"
-  ];
-  const ELITE_DEATH_WORDS = [
-    "精英也扛不住啊！", "全楼通报批评！", "我的 KPI 啊！", "这会议纪要谁写！", "说好的铁饭碗呢！", "我要申请劳动仲裁！",
-    "试用期都没过！", "我的工位还没坐热！", "这是我第一份工作！"
-  ];
-  const DEATH_WORDS_BY_TYPE = {
-    paper: ["我只是个小小组长！", "我的周报还没写完！", "这月绩效没了！", "别告诉老板！", "我只是来打酱油的！", "老板说好涨薪的呢！", "我不是卷死的，是被卷死的！"],
-    lantern: ["催不动了…", "DDL 救不了我！", "别催了别催了！", "我先下班了！", "跑不动了啦！"],
-    stone: ["我的保温杯…", "这不符合流程！", "我开了十年会了…", "审批还没过！", "这锅太重了扛不住！"],
-    thrower: ["锅…锅掉了！", "这锅我不背了！", "锅比我先走一步！", "甩不出去啦！"],
-    hr: ["你的 offer 被撤回！", "考勤表我自己签！", "入职手续没办完！", "请假条批不了了！", "离职证明开好了！", "背调电话别打给我！"]
-  };
-  const BOSS_DEATH_WORDS = ["被优化了！", "全场鼓掌！", "老板，再见！", "解气！", "N+1 拿来！", "公司交给你了！", "这饼我不画了！", "我宣布原地解散！"];
+  // 敌人死亡：漫画爆炸星圈 + 被打飞的小人 + 彩纸 + 卡通烟团（台词改为黄色飘字，见 killChatter）
   function spawnDeathFx(e) {
     if (!game.killFx) game.killFx = [];
     const boss = !!e.boss, elite = !!e.elite;
     const big = boss ? 2.1 : (elite ? 1.45 : 1);
-    let words = DEATH_WORDS;
-    if (boss) words = BOSS_DEATH_WORDS;
-    else if (elite) words = RAND() < 0.75 ? ELITE_DEATH_WORDS : DEATH_WORDS;
-    else {
-      const typed = DEATH_WORDS_BY_TYPE[e.type];
-      if (typed && RAND() < 0.72) words = typed;
-    }
-    const word = words[Math.floor(RAND() * words.length)];
+    const exMax = boss ? 1.8 : (elite ? 1.45 : 1.2);
     game.killFx.push({
-      x: e.x, y: e.y, t: 0, max: boss ? 2.4 : (elite ? 1.95 : 1.6),
-      exMax: boss ? 1.8 : (elite ? 1.45 : 1.2),
+      x: e.x, y: e.y, t: 0, max: exMax,
+      exMax,
       r: Math.max(18, e.r) * big,
       color: e.color || "#ffd67a",
       line: e.line || "#c9435a",
-      word, big, boss, elite,
-      rot: rand(-0.16, 0.16)
+      big, boss, elite
     });
     // 卡通烟团
     const puffs = boss ? 8 : (elite ? 5 : 2);
@@ -8779,12 +8754,46 @@
     "加班费下辈子结", "房贷还要还三十年", "笑一笑，福报到", "离职证明请签收"
   ];
 
-  function killChatter(x, y) {
+  const ENEMY_CHATTER_LINES = [
+    "这需求今天能做完吗？", "老板又画饼了", "咖啡续命中…", "好想下班", "摸鱼五分钟", "午休怎么还没到",
+    "工作群又响了", "先对齐一下需求", "周报还没写…", "等等，我回个消息", "别催了，在做了", "这个很简单吧？",
+    "今天周几来着？", "会议怎么这么多", "我先去倒杯水", "KPI 还差一点", "这版先这样吧", "别让老板看见",
+    "工位好挤啊", "空调能调高点吗", "楼下咖啡又涨价了", "工资什么时候发？", "这锅不是我的", "周五还有几天？"
+  ];
+  const ENEMY_CHATTER_BY_TYPE = {
+    paper: ["周报写完了吗？", "收到收到", "我先去开个会", "老板说今晚加个班", "这月绩效稳了吧？", "我只是个小组长啊"],
+    lantern: ["催一下进度！", "DDL 快到了！", "别摸鱼了！", "今天必须交！", "进度同步一下", "怎么还没好？"],
+    stone: ["按流程走", "先开个会讨论", "这 PPT 不行", "我当年加班…", "审批还没过", "再优化一下"],
+    thrower: ["这锅我不背", "先甩出去再说", "这不是我的问题", "找隔壁部门去", "需求是产品提的", "我只是传个话"],
+    hr: ["考勤记得打卡", "下班前交周报", "请假流程走了吗？", "来我办公室一趟", "背调注意接电话", "入职材料齐了吗？"]
+  };
+  function spawnAmbientChatter() {
+    if (!game.enemies || !game.player) return false;
+    const active = game.enemies.filter((e) => {
+      if (e.dead || e.boss || e.chat || e.intro > 0) return false;
+      const sx = e.x - game.camX, sy = e.y - game.camY;
+      return sx > 18 && sx < W - 18 && sy > 56 && sy < H - 24;
+    });
+    if (!active.length) return false;
+    if (game.enemies.filter((e) => e.chat).length >= 2) return false;
+    const e = active[Math.floor(RAND() * active.length)];
+    const typed = ENEMY_CHATTER_BY_TYPE[e.type];
+    const pool = (typed && RAND() < 0.65) ? typed : ENEMY_CHATTER_LINES;
+    if (!game.chatLineAt) game.chatLineAt = Object.create(null);
+    let line = pool[Math.floor(RAND() * pool.length)];
+    for (let i = 0; i < 4 && game.chatLineAt[line] !== undefined && game.time - game.chatLineAt[line] < 12; i++) {
+      line = pool[Math.floor(RAND() * pool.length)];
+    }
+    game.chatLineAt[line] = game.time;
+    e.chat = { text: line, t: 0, max: 2.8 };
+    return true;
+  }
+  function killChatter(x, y, force) {
     if (!game.killLineAt) game.killLineAt = Object.create(null);
     const now = game.time;
-    if (now - (game.lastChatterAt === undefined ? -99 : game.lastChatterAt) < 1.0) return;
+    if (!force && now - (game.lastChatterAt === undefined ? -99 : game.lastChatterAt) < 1.0) return false;
     const pool = KILL_LINES.filter((l) => !(game.killLineAt[l] !== undefined && now - game.killLineAt[l] < 6));
-    if (!pool.length) return;
+    if (!pool.length) return false;
     const line = pool[Math.floor(RAND() * pool.length)];
     game.killLineAt[line] = now;
     game.lastChatterAt = now;
@@ -8795,8 +8804,9 @@
       color: "#ffe6a2",
       big: true,
       life: 0,
-      max: 2.1
+      max: 3.4
     });
+    return true;
   }
 
   function killEnemy(e) {
@@ -8857,6 +8867,7 @@
       dropChest(e.x, e.y);
       game.player.hp = Math.min(game.player.maxHp, game.player.hp + 25);
       showToast(charmed ? bdef.charmed : bdef.defeat, 1700);
+      killChatter(e.x, e.y, true);
       playGong(true);
     } else {
       dropGem(e.x, e.y, e.xp);
@@ -11043,9 +11054,21 @@
       game.bossSeq = (game.bossSeq || 0) + 1;
     }
 
+    /* 活着时的偶尔冒泡（低概率，不刷屏） */
+    if (game.chatTimer === undefined) game.chatTimer = 3.6 + RAND() * 3;
+    game.chatTimer -= dt;
+    if (game.chatTimer <= 0) {
+      game.chatTimer = 5 + RAND() * 4;
+      if (RAND() < 0.55) spawnAmbientChatter();
+    }
+
     /* 上司 / 领导 */
     for (const e of game.enemies) {
       if (e.dead) continue;
+      if (e.chat) {
+        e.chat.t += dt;
+        if (e.chat.t >= e.chat.max) e.chat = null;
+      }
       if (e.taunt > 0) e.taunt = Math.max(0, e.taunt - dt);
       if (e.intro > 0) {
         e.intro = Math.max(0, e.intro - dt);
@@ -11839,6 +11862,7 @@
     drawMines();
     drawHazards();
     drawEnemies();
+    drawEnemyChatBubbles();
     drawAllies();
     drawEnemyBullets();
     drawShots();
@@ -12566,6 +12590,50 @@
     ctx.fillStyle = "#3a2a2a";
     ctx.fillText(line, 0, by + bh / 2);
     ctx.restore();
+  }
+
+  function drawEnemyChatBubbles() {
+    for (const e of game.enemies) {
+      if (e.dead || !e.chat) continue;
+      const c = e.chat;
+      const k = c.t / c.max;
+      const alpha = k < 0.12 ? k / 0.12 : (k > 0.78 ? Math.max(0, (1 - k) / 0.22) : 1);
+      const pop = k < 0.16 ? 0.78 + (k / 0.16) * 0.22 : 1;
+      ctx.save();
+      ctx.translate(e.x, e.y - Math.max(e.r * 2.05, 34) - 4 - Math.min(1, k * 3) * 4);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.scale(pop, pop);
+      ctx.font = '800 13px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const m = ctx.measureText(c.text);
+      const tw = (m && m.width) || (c.text.length * 13);
+      const bw = Math.min(184, tw + 18);
+      const bh = 25;
+      const bx = -bw / 2, by = -bh;
+      ctx.fillStyle = "#fffaf0";
+      ctx.strokeStyle = "#7a3a2a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bx + 8, by);
+      ctx.lineTo(bx + bw - 8, by);
+      ctx.quadraticCurveTo(bx + bw, by, bx + bw, by + 8);
+      ctx.lineTo(bx + bw, by + bh - 8);
+      ctx.quadraticCurveTo(bx + bw, by + bh, bx + bw - 8, by + bh);
+      ctx.lineTo(8, by + bh);
+      ctx.lineTo(0, by + bh + 8);
+      ctx.lineTo(-8, by + bh);
+      ctx.lineTo(bx + 8, by + bh);
+      ctx.quadraticCurveTo(bx, by + bh, bx, by + bh - 8);
+      ctx.lineTo(bx, by + 8);
+      ctx.quadraticCurveTo(bx, by, bx + 8, by);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#5a2418";
+      ctx.fillText(c.text, 0, by + bh / 2 + 0.5);
+      ctx.restore();
+    }
   }
 
   function drawEnemies() {
@@ -16274,46 +16342,6 @@
         ctx.strokeStyle = f.boss ? "#e8604f" : (f.elite ? "#e8823c" : "#f2a94a");
         ctx.lineWidth = f.boss ? 4.5 : 3;
         ctx.stroke();
-      }
-      // 3) 搞笑台词气泡（白色气泡；Boss 用金色气泡，停留更久）
-      if (f.word) {
-        ctx.globalAlpha = Math.max(0, fade);
-        const ws = 0.7 + pop * 0.3;
-        ctx.save();
-        ctx.rotate(f.rot);
-        ctx.scale(ws, ws);
-        const fs = f.boss ? 18 : (f.elite ? 16 : 14);
-        ctx.font = '900 ' + fs + 'px "PingFang SC","Hiragino Sans GB",sans-serif';
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        const m = ctx.measureText(f.word);
-        const tw = (m && m.width) || (f.word.length * fs);
-        const bw = tw + 22;
-        const bh = f.boss ? 34 : 29;
-        const bx = -bw / 2;
-        const by = -Math.max(R * 1.55, 38) - bh - Math.min(1, k * 2.5) * 8 - k * 18;
-        ctx.fillStyle = f.boss ? "#ffe9a8" : "#fffaf0";
-        ctx.strokeStyle = f.boss ? "#a8321c" : "#7a3a2a";
-        ctx.lineWidth = f.boss ? 2.8 : 2.2;
-        ctx.beginPath();
-        ctx.moveTo(bx + 9, by);
-        ctx.lineTo(bx + bw - 9, by);
-        ctx.quadraticCurveTo(bx + bw, by, bx + bw, by + 9);
-        ctx.lineTo(bx + bw, by + bh - 9);
-        ctx.quadraticCurveTo(bx + bw, by + bh, bx + bw - 9, by + bh);
-        ctx.lineTo(9, by + bh);
-        ctx.lineTo(0, by + bh + 10);
-        ctx.lineTo(-9, by + bh);
-        ctx.lineTo(bx + 9, by + bh);
-        ctx.quadraticCurveTo(bx, by + bh, bx, by + bh - 9);
-        ctx.lineTo(bx, by + 9);
-        ctx.quadraticCurveTo(bx, by, bx + 9, by);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = f.boss ? "#7a1f18" : "#5a2418";
-        ctx.fillText(f.word, 0, by + bh / 2);
-        ctx.restore();
       }
       ctx.restore();
     }
