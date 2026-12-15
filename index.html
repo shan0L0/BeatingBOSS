@@ -2457,7 +2457,7 @@
     <div class="room-title">
       <div class="room-title-row">
         <b id="roomLoc">家中</b>
-        <em class="ver-tag" id="verTag">v3.7</em>
+        <em class="ver-tag" id="verTag">v3.9</em>
       </div>
       <span id="roomTitleHint">点地面走路 · 往右出门逛店铺</span>
     </div>
@@ -5340,8 +5340,8 @@
       icon: "走",
       title: "拖动走位，武器自动打",
       sub: "操作：虚拟摇杆 / 键盘",
-      keys: ["手机：左下角摇杆", "电脑：WASD / 方向键", "武器自动出手"],
-      desc: "按住屏幕拖动虚拟摇杆移动角色，电脑可以用 WASD 或方向键。不用手动瞄准，武器会自动攻击附近的上司，你只需要专心走位，躲开红圈和弹幕。",
+      keys: ["手机：拖动移动 · 回中停", "电脑：WASD / 方向键", "武器自动出手"],
+      desc: "按住屏幕拖动虚拟摇杆移动角色，松手后会沿当前方向继续走；把摇杆拖回中间就会原地停下（轻点自己脚下附近也能立刻刹车），轻点远处会朝那个方向走一小步。电脑可以用 WASD 或方向键。不用手动瞄准，武器会自动攻击附近的上司，你只需要专心走位，躲开红圈和弹幕。",
       tip: "精力归零就会下班失败；地上的咖啡可以回复精力，撑到倒计时结束就能下班拿工资。"
     },
     {
@@ -6569,17 +6569,31 @@
     game.joy.dy = 0;
     game.joy.id = null;
     game.joy.moved = false;
+    game.joy.neutral = false;
+    game.joy.holdRun = false;
     joyTouchId = null;
+  }
+
+  function stopPlayerRun() {
+    const p = game.player;
+    if (!p) return;
+    p.autoRun = false;
+    p.tapRun = 0;
+    p.isMoving = false;
   }
 
   function beginJoy(x, y, id) {
     if (game.mode !== "playing") return false;
     // 新按下的手指直接接管：上一根手指的 up/cancel 丢了（系统手势、弹窗打断）也不会卡死
     if (game.joy.active || joyTouchId !== null) resetJoy();
+    const pp = game.player;
+    // 按下时如果正在自动跑，松手不拖 = 原地刹车；没在跑时轻点远处仍是一小步
+    const holdRun = !!(pp && pp.autoRun && !(pp.tapRun > 0));
+    stopPlayerRun();
     game.inputMode = "joystick";
     game.joy.active = true;
     game.joy.id = id;
-    // 实时跟手：摇杆底盘永远在手指下面
+    // 经典摇杆：底盘固定在按下处，摇杆头随手指偏移；拖回中间即原地停下
     game.joy.ox = x;
     game.joy.oy = y;
     game.joy.ax = x;
@@ -6587,27 +6601,31 @@
     game.joy.dx = 0;
     game.joy.dy = 0;
     game.joy.moved = false;
+    game.joy.neutral = true;
+    game.joy.holdRun = holdRun;
     return true;
   }
 
   function moveJoy(x, y) {
     const j = game.joy;
-    // 手指滑到哪，整个摇杆就跟到哪（不是只停在最初按下的位置）
-    j.ox = x;
-    j.oy = y;
-    // 方向：看手指这一小段滑动的方向；在同一个方向持续滑动不会改方向
+    // 相对固定的底盘中心计算偏移；不再让底盘追着手指跑，这样“中间”才有明确位置
     const sx = x - j.ax;
     const sy = y - j.ay;
     const len = Math.hypot(sx, sy);
-    if (len < JOY_DEAD) return;
+    if (len < JOY_DEAD) {
+      // 摇杆回中：方向清零并立刻原地停下，松手后也保持停下
+      j.dx = 0;
+      j.dy = 0;
+      j.neutral = true;
+      if (j.moved || (game.player && game.player.autoRun)) stopPlayerRun();
+      return;
+    }
     const nx = sx / len;
     const ny = sy / len;
     j.dx = nx;
     j.dy = ny;
     j.moved = true;
-    // 重新锚定（留 2px 余量防抖），原地停住时方向保持不变
-    j.ax = x - nx * 2;
-    j.ay = y - ny * 2;
+    j.neutral = false;
     // 不等到下一帧：手指一动，角色方向当帧就改
     applyJoyDir();
   }
@@ -6624,27 +6642,48 @@
     }
   }
 
-  function endJoy() {
+  function endJoy(cancelled) {
     const j = game.joy;
     const p = game.player;
-    if (!j.moved && p) {
-      // 轻点：朝点到的位置走一小步（点在自己脚下附近 = 刹车）；拖动后松手 = 保持方向继续跑
-      const psx = p.x - game.camX;
-      const psy = p.y - game.camY;
-      const dx = j.ox - psx;
-      const dy = j.oy - psy;
-      const d = Math.hypot(dx, dy);
-      if (d > 26) {
-        p.dirX = dx / d;
-        p.dirY = dy / d;
-        p.autoRun = true;
-        p.tapRun = 0.55;
-        game.inputMode = "joystick";
-        if (Math.abs(p.dirX) > 0.1) p.facing = p.dirX > 0 ? 1 : -1;
-        game.blasts.push({ x: game.camX + j.ox, y: game.camY + j.oy, r: 22, life: 0, max: 0.3, tap: true });
+    if (cancelled) {
+      // 指针被系统/手势打断：一律原地停下
+      stopPlayerRun();
+      resetJoy();
+      return;
+    }
+    if (p) {
+      if (j.moved) {
+        if (Math.hypot(j.dx, j.dy) < 0.08) {
+          // 摇杆在中间松手：保持原地停下
+          stopPlayerRun();
+        } else {
+          // 摇杆偏离中间松手：沿当前方向继续自动走（松手后可以一直走）
+          p.autoRun = true;
+          p.tapRun = 0;
+          p.isMoving = true;
+          game.inputMode = "joystick";
+        }
+      } else if (j.holdRun) {
+        // 跑动中按下摇杆但没拖（摇杆在中间）= 刹车，松手后仍停在原地
+        stopPlayerRun();
       } else {
-        p.autoRun = false;
-        p.tapRun = 0;
+        // 轻点：朝点到的位置走一小步（点在自己脚下附近 = 刹车）
+        const psx = p.x - game.camX;
+        const psy = p.y - game.camY;
+        const dx = j.ox - psx;
+        const dy = j.oy - psy;
+        const d = Math.hypot(dx, dy);
+        if (d > 26) {
+          p.dirX = dx / d;
+          p.dirY = dy / d;
+          p.autoRun = true;
+          p.tapRun = 0.55;
+          game.inputMode = "joystick";
+          if (Math.abs(p.dirX) > 0.1) p.facing = p.dirX > 0 ? 1 : -1;
+          game.blasts.push({ x: game.camX + j.ox, y: game.camY + j.oy, r: 22, life: 0, max: 0.3, tap: true });
+        } else {
+          stopPlayerRun();
+        }
       }
     }
     resetJoy();
@@ -6684,7 +6723,7 @@
   });
   canvas.addEventListener("pointercancel", (e) => {
     if (e.pointerId !== game.joy.id) return;
-    endJoy();
+    endJoy(true);
   });
   // 指针捕获失败或事件没送到 canvas 时，在 window 上兜底：滑出画布也能继续跟手、松手能结束
   window.addEventListener("pointermove", (e) => {
@@ -6697,15 +6736,16 @@
     if (game.joy.active && e.pointerId === game.joy.id) endJoy();
   });
   window.addEventListener("pointercancel", (e) => {
-    if (game.joy.active && e.pointerId === game.joy.id) endJoy();
+    if (game.joy.active && e.pointerId === game.joy.id) endJoy(true);
   });
   window.addEventListener("blur", () => {
     resetJoy();
+    stopPlayerRun();
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) resetJoy();
+    if (document.hidden) { resetJoy(); stopPlayerRun(); }
   });
-  window.addEventListener("pagehide", () => resetJoy());
+  window.addEventListener("pagehide", () => { resetJoy(); stopPlayerRun(); });
   // 长按不要弹右键菜单/放大镜，不然会把正在拖动的触摸打断
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
@@ -6753,17 +6793,17 @@
     }
   }, { passive: false });
 
-  function endTouchJoy(e) {
+  function endTouchJoy(e, cancelled) {
     if (joyTouchId === null) return;
     for (const t of e.changedTouches) {
       if (t.identifier !== joyTouchId) continue;
       joyTouchId = null;
-      endJoy();
+      endJoy(!!cancelled);
       e.preventDefault();
     }
   }
-  canvas.addEventListener("touchend", endTouchJoy, { passive: false });
-  canvas.addEventListener("touchcancel", endTouchJoy, { passive: false });
+  canvas.addEventListener("touchend", (e) => endTouchJoy(e, false), { passive: false });
+  canvas.addEventListener("touchcancel", (e) => endTouchJoy(e, true), { passive: false });
 
   /* ============================================================
      开始 / 结束 / 暂停
@@ -6905,10 +6945,10 @@
     const rcStart = game.runChallenge;
     showToast(
       (game.daily
-        ? "每日挑战 · " + game.dailyMods.name + " · 按住拖动前进 · 轻点朝那边走一步"
+        ? "每日挑战 · " + game.dailyMods.name + " · 按住拖动前进 · 摇杆回中停下 · 轻点走一步"
         : (game.endless
-          ? "无尽 · 按住拖动前进 · 轻点朝那边走一步"
-          : (game.hard ? "加班 · 按住拖动前进 · 轻点朝那边走一步" : "按住拖动前进 · 轻点朝那边走一步"))) +
+          ? "无尽 · 按住拖动前进 · 摇杆回中停下 · 轻点走一步"
+          : (game.hard ? "加班 · 按住拖动前进 · 摇杆回中停下 · 轻点走一步" : "按住拖动前进 · 摇杆回中停下 · 轻点走一步"))) +
       (rcStart ? "\n本局挑战：" + rcStart.name + " — " + rcStart.desc + "（完成 +20% 工资）" : ""),
       rcStart ? 4200 : 1900
     );
@@ -6975,6 +7015,7 @@
     game.mode = "result";
     game.victory = win;
     resetJoy();
+    stopPlayerRun();
     const rankBefore = rankInfo();
 
     const base = Math.round(
@@ -7327,6 +7368,7 @@
     if (game.mode === "playing") {
       game.mode = "paused";
       resetJoy();
+      stopPlayerRun();
       game.keys = Object.create(null);
       renderPauseBuild();
       el.pauseScreen.classList.add("show");
@@ -7665,6 +7707,7 @@
     if (game.mode !== "playing") return;
     game.mode = "levelup";
     resetJoy();
+    stopPlayerRun();
     game.keys = Object.create(null);
     const p = game.player;
     currentChoices = pickChoices();
@@ -9103,6 +9146,7 @@
     if (game.mode !== "playing") return;
     game.mode = "revive";
     resetJoy();
+    stopPlayerRun();
     game.keys = Object.create(null);
     el.reviveAdBtn.disabled = false;
     el.reviveAdBtn.textContent = "▶ 看视频 · 劳动仲裁（本局 1 次）";
