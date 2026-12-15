@@ -1658,6 +1658,10 @@
   .record-btn b{font-size:12.8px; letter-spacing:.08em}
   .record-btn span{font-size:9.5px; color:#a5714f; letter-spacing:.06em}
   .round-btn.tutorial-btn{
+    position:absolute;
+    left:14px;
+    top:calc(env(safe-area-inset-top) + 146px);
+    z-index:6;
     color:#c94335;
     border-color:rgba(240,121,95,.45);
     background:linear-gradient(180deg,#fff6ec,#ffe4d2);
@@ -2092,7 +2096,7 @@
     <div class="room-title">
       <div class="room-title-row">
         <b id="roomLoc">家中</b>
-        <em class="ver-tag" id="verTag">v2.2</em>
+        <em class="ver-tag" id="verTag">v2.5</em>
       </div>
       <span id="roomTitleHint">点地面走路 · 往右出门逛店铺</span>
     </div>
@@ -2111,12 +2115,12 @@
       <svg class="home-btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M8 11h8M8 15h5"/></svg>
       <b>记录板</b><span>最佳成绩</span>
     </button>
+    <button class="round-btn tutorial-btn" id="tutorialBtn" type="button" aria-label="新手教程" title="新手教程">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 1 1 3.8 2.5c-.8.4-1.2.9-1.2 1.8"/><circle cx="12" cy="17" r=".7" fill="currentColor" stroke="none"/></svg>
+    </button>
 
     <div class="top-actions">
       <div class="incense-chip"><span>工资</span><b id="incenseText">0</b></div>
-      <button class="round-btn tutorial-btn" id="tutorialBtn" type="button" aria-label="新手教程" title="新手教程">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 1 1 3.8 2.5c-.8.4-1.2.9-1.2 1.8"/><circle cx="12" cy="17" r=".7" fill="currentColor" stroke="none"/></svg>
-      </button>
       <button class="round-btn" id="codexBtn" type="button" aria-label="图鉴">
         <svg viewBox="0 0 24 24"><path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M8 4v16"/><path d="M12 8h3M12 12h3"/></svg>
       </button>
@@ -3074,13 +3078,13 @@
     blade: {
       name: "电风扇", icon: "风", max: 5, evolution: "涡轮增压",
       desc: (lv) => [
-        "解锁：两台电风扇绕着你转，碰到上司就削，还能吹散敌人子弹",
-        "伤害 +5，转速更快",
-        "风扇 +1，范围 +5",
-        "风扇 +1，伤害 +5",
-        "风扇 +1，范围 +5"
+        "解锁：一台电风扇绕着你转，碰到上司就削，还能吹散敌人子弹",
+        "风扇 +1，伤害 +5，体积与范围略微增大",
+        "风扇 +1，转速更快，体积与范围略微增大",
+        "风扇 +1，伤害 +5，体积与范围略微增大",
+        "风扇 +1，转速更快，体积与范围略微增大"
       ][Math.min(lv, 4)],
-      evoDesc: "风扇 +1，体积更大、转速更快、伤害更高，挡子弹范围更大"
+      evoDesc: "体积更大、转速更快、伤害更高，挡子弹范围更大"
     },
     stapler: {
       name: "订书机", icon: "钉", max: 5, evolution: "装订成册",
@@ -3233,10 +3237,18 @@
         const t = Math.max(0, p.caffeine || 0);
         return t > 0 ? "剩余 " + t.toFixed(1) + " 秒 · 攻速 +" + (20 + lv * 5) + "%" : "未触发";
       }
+    },
+    killheal: {
+      name: "带薪喝水", icon: "喝", desc: "击败敌人有 5% 概率回复 2 点精力（每级 +5%，上限 50%）",
+      dyn: (p) => {
+        const lv = Math.max(1, p.passives.killheal || 0);
+        const n = Math.floor(p.killhealCount || 0);
+        return "触发概率 " + Math.min(50, lv * 5) + "% · 已回复 +" + (n * 2) + " 精力";
+      }
     }
   };
   // 恢复精力类技能：升级选卡时权重更高，更容易刷到
-  const HEAL_PASSIVES = ["hp", "herbal", "toilet", "coffeeDrop", "coffeeBoost", "nap"];
+  const HEAL_PASSIVES = ["hp", "herbal", "toilet", "coffeeDrop", "coffeeBoost", "nap", "killheal"];
   const HEAL_WEAPONS = ["regen", "bless"];
   // 近战武器：苍蝇拍、电风扇、暖风机（「铁砂掌 / 太极拳」这两个被动只对它们生效）
   const MELEE_WEAPONS = ["fan", "blade", "lantern"];
@@ -5201,7 +5213,7 @@
       passives: { dmg: 0, aspd: 0, spd: 0, hp: 0, pickup: 0, crit: 0, parry: 0, reflect: 0,
         tenure: 0, muscle: 0, swift: 0, seniority: 0, elitehunter: 0, bosslayer: 0,
         toilet: 0, slack: 0, suckup: 0, flatter: 0, herbal: 0, coffee: 0, feedback: 0, combo: 0,
-        coffeeDrop: 0, coffeeBoost: 0, nap: 0, dnd: 0, caffeine: 0, projsize: 0 },
+        coffeeDrop: 0, coffeeBoost: 0, nap: 0, dnd: 0, caffeine: 0, projsize: 0, killheal: 0 },
       level: 1,
       xp: 0,
       xpNeed: 6,
@@ -5313,6 +5325,18 @@
   function weaponMeleeMult(lv, evo) {
     const l = Math.max(1, lv || 1);
     return 1 + Math.max(0, l - 1) * 0.1 + (evo ? 0.25 : 0);
+  }
+
+  // 电风扇：1 级 1 台，每升 1 级 +1 台，最多 5 台；升级同时略微增大扇叶体积与环绕范围
+  function fanBladeStats(lv, evo) {
+    const bMelee = weaponMeleeMult(lv, evo);
+    return {
+      count: Math.min(5, lv + (evo ? 1 : 0)),
+      bMelee,
+      orbit: (50 + lv * 6 + (evo ? 8 : 0)) * bMelee,
+      wr: (12 + lv * 1.8 + (evo ? 4 : 0)) * bMelee,
+      spin: 2.6 + lv * 0.2
+    };
   }
 
   function damageMult() {
@@ -6385,7 +6409,8 @@
     nap: { bg: "linear-gradient(180deg,#d8d0ff,#6f62b8)", art: `<svg viewBox='0 0 48 48'><path d='M9 31h30v7H9z' fill='#fff7ec' stroke='#3a3470' stroke-width='2.2' stroke-linejoin='round'/><path d='M13 31V20a5 5 0 0110 0v11' fill='#ffd9a8' stroke='#3a3470' stroke-width='2'/><path d='M25 31V18h10v13' fill='#ffd9a8' stroke='#3a3470' stroke-width='2'/><path d='M33 14l5-1-4 3 5 1' stroke='#fff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/><path d='M14 40h12M28 40h8' stroke='#3a3470' stroke-width='2.4' stroke-linecap='round'/></svg>` },
     projsize: { bg: "linear-gradient(180deg,#d9ecff,#6f9fd8)", art: `<svg viewBox='0 0 48 48'><circle cx='20' cy='20' r='12' fill='#f2f8ff' stroke='#24506a' stroke-width='2.4'/><path d='M29 29l10 10' stroke='#24506a' stroke-width='3.6' stroke-linecap='round'/><path d='M15 20h10M20 15v10' stroke='#e8604f' stroke-width='3' stroke-linecap='round'/><path d='M12 39h8M32 39h6' stroke='#6f9fd8' stroke-width='2' stroke-linecap='round'/></svg>` },
     dnd: { bg: "linear-gradient(180deg,#cfe9ff,#5b8fc4)", art: `<svg viewBox='0 0 48 48'><circle cx='24' cy='24' r='17' fill='#f2f8ff' stroke='#244a6a' stroke-width='2.4'/><path d='M14 24h20' stroke='#e8604f' stroke-width='4' stroke-linecap='round'/><path d='M17 14c2 2 4 3 7 3s5-1 7-3' fill='none' stroke='#5b8fc4' stroke-width='2' stroke-linecap='round'/></svg>` },
-    caffeine: { bg: "linear-gradient(180deg,#ffe0a8,#a86a3c)", art: `<svg viewBox='0 0 48 48'><path d='M12 18h21v14a6 6 0 01-6 6H18a6 6 0 01-6-6z' fill='#fff7ec' stroke='#4a2e1c' stroke-width='2.2' stroke-linejoin='round'/><path d='M33 22h4a4 4 0 010 8h-4' fill='none' stroke='#4a2e1c' stroke-width='2.2'/><path d='M18 8l-2 5M25 7l-2 5M31 9l-2 4' stroke='#a86a3c' stroke-width='2.2' stroke-linecap='round'/><path d='M18 26l3 3 6-7' fill='none' stroke='#e8604f' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>` }
+    caffeine: { bg: "linear-gradient(180deg,#ffe0a8,#a86a3c)", art: `<svg viewBox='0 0 48 48'><path d='M12 18h21v14a6 6 0 01-6 6H18a6 6 0 01-6-6z' fill='#fff7ec' stroke='#4a2e1c' stroke-width='2.2' stroke-linejoin='round'/><path d='M33 22h4a4 4 0 010 8h-4' fill='none' stroke='#4a2e1c' stroke-width='2.2'/><path d='M18 8l-2 5M25 7l-2 5M31 9l-2 4' stroke='#a86a3c' stroke-width='2.2' stroke-linecap='round'/><path d='M18 26l3 3 6-7' fill='none' stroke='#e8604f' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>` },
+    killheal: { bg: "linear-gradient(180deg,#c9f4ff,#5fa8c8)", art: `<svg viewBox='0 0 48 48'><path d='M24 6c6 9 12 14 12 22a12 12 0 01-24 0c0-8 6-13 12-22z' fill='#eaf9ff' stroke='#1f4f6a' stroke-width='2.4'/><path d='M19.5 27.5h9M24 23v9' stroke='#e8604f' stroke-width='3.2' stroke-linecap='round'/><circle cx='18' cy='17' r='2.4' fill='#fff'/></svg>` }
   };
 
   const INCENSE_ICON = { bg: "linear-gradient(180deg,#ffe2a8,#e8a83c)", art: `<svg viewBox='0 0 48 48'><path d='M18 15h12l-2-5h-8z' fill='#e8604f' stroke='#7a1f18' stroke-width='2' stroke-linejoin='round'/><path d='M18 15c-6 4-9 10-9 15 0 6 7 9 15 9s15-3 15-9c0-5-3-11-9-15z' fill='#ffd67a' stroke='#7a4a12' stroke-width='2.2'/><circle cx='24' cy='29' r='6' fill='#fff3c4' stroke='#a86a2c' stroke-width='1.8'/><path d='M24 25.4v7.2M21.6 28h4.8' stroke='#a86a2c' stroke-width='1.8' stroke-linecap='round'/></svg>` };
@@ -6481,7 +6506,10 @@
           (c.kind === "incense" ? "补给" : c.kind === "evolution" ? "进化" :
             c.kind === "weapon" && SLOT_WEAPONS.includes(c.id)
               ? (c.level === 0 ? "新武器" : (c.nearEvo ? "可进化" : "Lv." + c.level + " → " + (c.level + 1)))
-              : (c.level === 0 ? "新" : (c.nearEvo ? "可进化" : "Lv." + c.level + " → " + (c.level + 1)))) +
+              : (() => {
+                const skillNew = c.kind === "passive" || (c.kind === "weapon" && SKILL_WEAPONS.includes(c.id));
+                return c.level === 0 ? (skillNew ? "新技能" : "新") : (c.nearEvo ? "可进化" : "Lv." + c.level + " → " + (c.level + 1));
+              })()) +
         "</span>" +
         '<span class="card-key">' + (i + 1) + "</span>";
       btn.addEventListener("click", () => chooseCard(i));
@@ -7677,6 +7705,20 @@
     game.comboTimer = 2.0;
     game.comboMax = Math.max(game.comboMax, game.combo);
     game.ultimate = Math.min(100, game.ultimate + 2.4);
+    // 被动「带薪喝水」：击败敌人有概率直接回复精力
+    const khP = game.player;
+    const khLv = (khP && khP.passives && khP.passives.killheal) || 0;
+    if (khLv > 0 && khP.hp < khP.maxHp) {
+      const khRate = Math.min(0.5, khLv * 0.05);
+      if (RAND() < khRate) {
+        const khAmt = Math.min(khP.maxHp - khP.hp, 2);
+        if (khAmt > 0) {
+          khP.hp += khAmt;
+          khP.killhealCount = (khP.killhealCount || 0) + 1;
+          healText(khP.x, khP.y - 30, "+" + Math.round(khAmt));
+        }
+      }
+    }
     if (game.mode === "playing" && game.combo >= (game.comboNext || 20)) {
       game.comboNext = (game.comboNext || 20) + 20;
       comboReward();
@@ -9457,12 +9499,8 @@
     if (p.weapons.blade > 0) {
       const lv = p.weapons.blade;
       const evo = p.evolved.blade;
-      const count = 2 + (lv >= 3 ? 1 : 0) + (lv >= 5 ? 1 : 0) + (evo ? 1 : 0);
-      const bMelee = weaponMeleeMult(lv, evo);
-      const orbit = (52 + lv * 5 + (evo ? 8 : 0)) * bMelee;
-      const wr = (13 + lv * 0.9 + (evo ? 4 : 0)) * bMelee;
+      const { count, orbit, wr, spin } = fanBladeStats(lv, evo);
       const dmg = (8 + lv * 5) * damageMult() * (evo ? 1.4 : 1);
-      const spin = 2.6 + lv * 0.2;
       for (let i = 0; i < count; i++) {
         const a = game.time * spin + (i * Math.PI * 2) / count;
         const bx = p.x + Math.cos(a) * orbit;
@@ -13146,11 +13184,7 @@
     if (!p || !(p.weapons.blade > 0)) return;
     const lv = p.weapons.blade;
     const evo = p.evolved.blade;
-    const count = 2 + (lv >= 3 ? 1 : 0) + (lv >= 5 ? 1 : 0) + (evo ? 1 : 0);
-    const bMelee = weaponMeleeMult(lv, evo);
-    const orbit = (52 + lv * 5 + (evo ? 8 : 0)) * bMelee;
-    const wr = (13 + lv * 0.9 + (evo ? 4 : 0)) * bMelee;
-    const spin = 2.6 + lv * 0.2;
+    const { count, orbit, wr, spin } = fanBladeStats(lv, evo);
     for (let i = 0; i < count; i++) {
       const a = game.time * spin + (i * Math.PI * 2) / count;
       const bx = p.x + Math.cos(a) * orbit;
