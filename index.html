@@ -2457,7 +2457,7 @@
     <div class="room-title">
       <div class="room-title-row">
         <b id="roomLoc">家中</b>
-        <em class="ver-tag" id="verTag">v3.6</em>
+        <em class="ver-tag" id="verTag">v3.7</em>
       </div>
       <span id="roomTitleHint">点地面走路 · 往右出门逛店铺</span>
     </div>
@@ -6116,18 +6116,58 @@
      音效
   ============================================================ */
   let audio = null;
+  let audioMaster = null;
+  let audioUnlocked = false;
 
   function ensureAudio() {
     if (!audio) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
-      audio = new AC();
+      try {
+        audio = new AC();
+        audioMaster = audio.createGain();
+        audioMaster.gain.value = 1.7;
+        audioMaster.connect(audio.destination);
+      } catch (_) {
+        audio = null;
+        audioMaster = null;
+        return;
+      }
     }
-    if (audio.state === "suspended") audio.resume();
+    if (audio.state === "suspended" && audio.resume) {
+      try { audio.resume(); } catch (_) {}
+    }
+  }
+
+  // 移动端（尤其 iOS Safari）必须在真实用户手势里创建/恢复 AudioContext 并播一次静音 buffer 解锁
+  function unlockAudio() {
+    ensureAudio();
+    if (!audio) return;
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch (_) {}
+    if (audio.state === "suspended" && audio.resume) {
+      try { audio.resume(); } catch (_) {}
+    }
+    if (!audioUnlocked) {
+      try {
+        const buf = audio.createBuffer(1, 1, 22050);
+        const src = audio.createBufferSource();
+        src.buffer = buf;
+        src.connect(audio.destination);
+        src.start(0);
+        audioUnlocked = true;
+      } catch (_) {}
+    }
   }
 
   function tone(freq, dur, type, vol, delay) {
-    if (!audio || game.muted) return;
+    if (game.muted) return;
+    ensureAudio();
+    if (!audio) return;
+    if (audio.state === "suspended" && audio.resume) {
+      try { audio.resume(); } catch (_) {}
+    }
     const o = audio.createOscillator();
     const g = audio.createGain();
     o.type = type || "sine";
@@ -6136,7 +6176,7 @@
     g.gain.setValueAtTime(vol || 0.04, t0);
     g.gain.exponentialRampToValueAtTime(0.001, t0 + (dur || 0.12));
     o.connect(g);
-    g.connect(audio.destination);
+    g.connect(audioMaster || audio.destination);
     o.start(t0);
     o.stop(t0 + (dur || 0.12));
   }
@@ -16801,7 +16841,11 @@
   /* ============================================================
      按钮
   ============================================================ */
-  el.startBtn.addEventListener("click", startRun);
+  el.startBtn.addEventListener("click", () => {
+    unlockAudio();
+    playPop();
+    startRun();
+  });
 
   el.modeNormal.addEventListener("click", () => {
     meta.mode = "normal";
@@ -16876,13 +16920,19 @@
     game.muted = !game.muted;
     el.muteBtn.style.opacity = game.muted ? "0.5" : "1";
     if (!game.muted) {
-      ensureAudio();
+      unlockAudio();
       playPop();
     }
   });
 
-  window.addEventListener("pointerdown", ensureAudio, { once: true });
-  window.addEventListener("keydown", ensureAudio, { once: true });
+  // 首次触摸/点击/按键都尝试解锁音频（不只是 pointerdown，兼容 iOS 微信/Safari）
+  for (const evName of ["pointerdown", "touchstart", "touchend", "click", "keydown"]) {
+    window.addEventListener(evName, unlockAudio, { passive: true });
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) ensureAudio();
+  });
+  window.addEventListener("focus", ensureAudio);
 
   /* ============================================================
      启动
