@@ -2760,6 +2760,15 @@
     color:rgba(255,242,228,.82);
     text-shadow:0 1px 2px rgba(60,28,18,.55), 0 0 6px rgba(60,28,18,.35);
   }
+
+  /* 隐藏的弹层 / 界面必须连同内部按钮一起失效：.sheet-x 等子元素显式写了 pointer-events:auto，
+     父层 opacity:0 + pointer-events:none 时它们仍会吃掉触摸（表现：暂停键上半截点不到、右下角大招点不到） */
+  .sheet-bg:not(.show), .sheet-bg:not(.show) *,
+  .screen:not(.show), .screen:not(.show) *,
+  .hud.hidden, .hud.hidden *,
+  .xp-wrap.hidden, .xp-wrap.hidden *,
+  .pet-skill.hidden, .pet-skill.hidden *,
+  .event-banner, .event-banner *{ pointer-events:none !important; }
 </style>
 </head>
 <body>
@@ -3152,6 +3161,10 @@
 
   let W = 480;
   let H = 800;
+  // 局内镜头缩放：世界按 VIEW_ZOOM 缩小绘制，能看到更大的范围（HUD / 摇杆 / 武器槽仍是屏幕空间，不受影响）
+  const VIEW_ZOOM = 0.82;
+  function viewW() { return W / VIEW_ZOOM; }
+  function viewH() { return H / VIEW_ZOOM; }
   let DPR = Math.min(window.devicePixelRatio || 1, 2);
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -6420,10 +6433,11 @@
 
   // 只画镜头看得到的瓦片，没生成过的按需生成
   function drawOfficeBackground(camX, camY) {
+    const vw = viewW(), vh = viewH();
     const x0 = Math.floor(camX / TILE) - 1;
     const y0 = Math.floor(camY / TILE) - 1;
-    const x1 = Math.floor((camX + W) / TILE) + 1;
-    const y1 = Math.floor((camY + H) / TILE) + 1;
+    const x1 = Math.floor((camX + vw) / TILE) + 1;
+    const y1 = Math.floor((camY + vh) / TILE) + 1;
     for (let ty = y0; ty <= y1; ty++) {
       for (let tx = x0; tx <= x1; tx++) {
         const v = tileVariant(tx, ty);
@@ -6464,7 +6478,8 @@
   function drawDayLight(camX, camY) {
     // 底图是明亮的白天办公室：白天不再叠加任何光影；黄昏叠一层暖橘色；夜晚压暗成夜班
     const w = dayNightWeights(game.time, game.dayOffset || 0);
-    const x = camX - 30, y = camY - 30, ww = W + 60, hh = H + 60;
+    const vw = viewW(), vh = viewH();
+    const x = camX - 30, y = camY - 30, ww = vw + 60, hh = vh + 60;
     ctx.save();
     if (w.dusk > 0.002) {
       ctx.fillStyle = "rgba(255,118,48," + (0.30 * w.dusk).toFixed(3) + ")";
@@ -6481,7 +6496,7 @@
     // 美术升级：黄昏斜阳暖光 + 夜晚灯光光池（日光灯管 / 主角台灯），让夜景“暗处更暗、亮处更亮”
     if (w.dusk > 0.002) {
       ctx.globalCompositeOperation = "lighter";
-      const dg = ctx.createLinearGradient(camX, camY + H, camX + W, camY);
+      const dg = ctx.createLinearGradient(camX, camY + vh, camX + vw, camY);
       dg.addColorStop(0, "rgba(255,150,80," + (0.20 * w.dusk).toFixed(3) + ")");
       dg.addColorStop(0.55, "rgba(255,120,90," + (0.07 * w.dusk).toFixed(3) + ")");
       dg.addColorStop(1, "rgba(255,120,140,0)");
@@ -6492,7 +6507,7 @@
       ctx.globalCompositeOperation = "lighter";
       // ① 视野内每盏日光灯在地上投下一团冷白光池
       const tx0 = Math.floor(camX / TILE) - 1, ty0 = Math.floor(camY / TILE) - 1;
-      const tx1 = Math.floor((camX + W) / TILE) + 1, ty1 = Math.floor((camY + H) / TILE) + 1;
+      const tx1 = Math.floor((camX + vw) / TILE) + 1, ty1 = Math.floor((camY + vh) / TILE) + 1;
       for (let ty = ty0; ty <= ty1; ty++) {
         for (let tx = tx0; tx <= tx1; tx++) {
           const layout = TILE_LAYOUTS[tileVariant(tx, ty)];
@@ -7134,8 +7149,8 @@
         stopPlayerRun();
       } else {
         // 轻点：朝点到的位置走一小步（点在自己脚下附近 = 刹车）
-        const psx = p.x - game.camX;
-        const psy = p.y - game.camY;
+        const psx = W / 2; // 主角固定在屏幕正中（镜头按 VIEW_ZOOM 缩放）
+        const psy = H / 2;
         const dx = j.ox - psx;
         const dy = j.oy - psy;
         const d = Math.hypot(dx, dy);
@@ -7146,7 +7161,7 @@
           p.tapRun = 0.55;
           game.inputMode = "joystick";
           if (Math.abs(p.dirX) > 0.1) p.facing = p.dirX > 0 ? 1 : -1;
-          game.blasts.push({ x: game.camX + j.ox, y: game.camY + j.oy, r: 22, life: 0, max: 0.3, tap: true });
+          game.blasts.push({ x: p.x + (j.ox - W / 2) / VIEW_ZOOM, y: p.y + (j.oy - H / 2) / VIEW_ZOOM, r: 22, life: 0, max: 0.3, tap: true });
         } else {
           stopPlayerRun();
         }
@@ -7394,8 +7409,8 @@
     game.victory = false;
     game.nextId = 1;
     game.player = createPlayer();
-    game.camX = game.player.x - W / 2;
-    game.camY = game.player.y - H / 2;
+    game.camX = game.player.x - viewW() / 2;
+    game.camY = game.player.y - viewH() / 2;
     if (meta.nodes.manual >= 5) game.pendingLevels += 1; // 员工手册满级：带薪入职，开局先选一张
     if (meta.nodes.thermos >= 5) dropPack(game.player.x + 26, game.player.y + 12); // 保温杯满级：开局带一杯咖啡
     if (meta.trialPet) meta.trialPet = "";
@@ -7979,7 +7994,7 @@
      选卡图标：每一项配一张图；同一技能等级越高，图标越华丽
   ============================================================ */
   const WEAPON_ICONS = {
-    coin: { bg: "linear-gradient(180deg,#b7d4ff,#5b79c9)", art: `<svg viewBox='0 0 48 48'><path d='M19 35V14a5.5 5.5 0 0111 0v18a3.6 3.6 0 01-7.2 0V19' fill='none' stroke='#eef5ff' stroke-width='4.6' stroke-linecap='round'/><path d='M19 35V14a5.5 5.5 0 0111 0v18a3.6 3.6 0 01-7.2 0V19' fill='none' stroke='#4a6088' stroke-width='1.5' stroke-linecap='round'/></svg>` },
+    coin: { bg: "linear-gradient(180deg,#b7d4ff,#5b79c9)", art: `<svg viewBox='0 0 48 48'><g transform='translate(24 23.4) rotate(90) scale(1.55)' fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='M1 0H-6.2A4.1 4.1 0 0 1-6.2-8.2H3A8.2 8.2 0 0 1 3 8.2H-7.6' stroke='#33507f' stroke-width='4.7'/><path d='M1 0H-6.2A4.1 4.1 0 0 1-6.2-8.2H3A8.2 8.2 0 0 1 3 8.2H-7.6' stroke='#f2f7ff' stroke-width='2.9'/><path d='M0.2-1H-6.1' stroke='#ffffff' stroke-width='1.2'/></g></svg>` },
     fire: { bg: "linear-gradient(180deg,#ffd0a0,#b9763f)", art: `<svg viewBox='0 0 48 48'><path d='M14 19h20l-2.5 20a2 2 0 01-2 1.8H18.5a2 2 0 01-2-1.8z' fill='#fff7ec' stroke='#5a341c' stroke-width='2.2' stroke-linejoin='round'/><rect x='12' y='13' width='24' height='6' rx='3' fill='#8a5526'/><path d='M18 20l1.6 19M24 20v19M30 20l-1.6 19' stroke='#d9a06a' stroke-width='1.6' opacity='.6'/><rect x='17.5' y='25' width='13' height='8' rx='2' fill='#b07a4f'/></svg>` },
     tal: { bg: "linear-gradient(180deg,#ffe9a8,#e8a83c)", art: `<svg viewBox='0 0 48 48'><path d='M12 11h24v19l-8 8H12z' fill='#fff3c4' stroke='#a86a1c' stroke-width='2.2' stroke-linejoin='round'/><path d='M36 30l-8 8v-8z' fill='#f2d27a' stroke='#a86a1c' stroke-width='2.2' stroke-linejoin='round'/><path d='M18 19h12M18 24h9' stroke='#d9503f' stroke-width='2.6' stroke-linecap='round'/><circle cx='24' cy='11' r='3' fill='#e8604f'/></svg>` },
     lantern: { bg: "linear-gradient(180deg,#ffd6a0,#e8823c)", art: `<svg viewBox='0 0 48 48'><rect x='9' y='19' width='24' height='20' rx='5' fill='#fff1dc' stroke='#7a421c' stroke-width='2.2'/><circle cx='21' cy='29' r='6' fill='#ffd67a' stroke='#7a421c' stroke-width='1.8'/><path d='M21 29l3.4-3.4M21 29l-3.2 2.4M21 29v-4.4' stroke='#7a421c' stroke-width='1.6' stroke-linecap='round'/><path d='M36 22c3 2 3 5 0 7M41 17c5 4 5 11 0 15' fill='none' stroke='#fff7e4' stroke-width='2.6' stroke-linecap='round'/><path d='M14 42h14' stroke='#7a421c' stroke-width='2.6' stroke-linecap='round'/></svg>` },
@@ -8314,10 +8329,11 @@
     const edge = Math.floor(RAND() * 4);
     const vx = game.camX;
     const vy = game.camY;
-    if (edge === 0) return { x: vx + RAND() * W, y: vy - pad };
-    if (edge === 1) return { x: vx + W + pad, y: vy + RAND() * H };
-    if (edge === 2) return { x: vx + RAND() * W, y: vy + H + pad };
-    return { x: vx - pad, y: vy + RAND() * H };
+    const vw = viewW(), vh = viewH();
+    if (edge === 0) return { x: vx + RAND() * vw, y: vy - pad };
+    if (edge === 1) return { x: vx + vw + pad, y: vy + RAND() * vh };
+    if (edge === 2) return { x: vx + RAND() * vw, y: vy + vh + pad };
+    return { x: vx - pad, y: vy + RAND() * vh };
   }
 
   // 敌人生命倍率：随时间加速成长，跟上玩家的构筑成长
@@ -8471,10 +8487,10 @@
       const e = spawnEnemy("paper");
       if (!e) continue;
       const t = (i + 0.5) / n;
-      if (side === 0) { e.x = game.camX - 36; e.y = game.camY + t * H; }
-      else if (side === 1) { e.x = game.camX + W + 36; e.y = game.camY + t * H; }
-      else if (side === 2) { e.x = game.camX + t * W; e.y = game.camY - 36; }
-      else { e.x = game.camX + t * W; e.y = game.camY + H + 36; }
+      if (side === 0) { e.x = game.camX - 36; e.y = game.camY + t * viewH(); }
+      else if (side === 1) { e.x = game.camX + viewW() + 36; e.y = game.camY + t * viewH(); }
+      else if (side === 2) { e.x = game.camX + t * viewW(); e.y = game.camY - 36; }
+      else { e.x = game.camX + t * viewW(); e.y = game.camY + viewH() + 36; }
       e.atkTimer = 0.6;
     }
     for (let i = 0; i < 6; i++) dropGem(p.x + rand(-90, 90), p.y + rand(-90, 90), 2);
@@ -8501,8 +8517,8 @@
     }
     const cols = ["#ffd67a", "#ff8f6a", "#8fd3ff", "#ffb0d8", "#b9f0d8"];
     for (let i = 0; i < 5; i++) {
-      const fx = game.camX + rand(60, W - 60);
-      const fy = game.camY + rand(60, H - 140);
+      const fx = game.camX + rand(60, viewW() - 60);
+      const fy = game.camY + rand(60, viewH() - 140);
       game.blasts.push({ x: fx, y: fy, r: rand(80, 130), life: 0, max: 0.75, firework: true });
       spawnBurst(fx, fy, cols[i % cols.length], 14);
     }
@@ -8759,7 +8775,7 @@
     const boss = {
       id: game.nextId++, type: def.type,
       bossKind: bk, name: def.name, bar: def.bar,
-      x: side < 0 ? game.camX - 50 : game.camX + W + 50, y: game.camY + H * 0.34,
+      x: side < 0 ? game.camX - 50 : game.camX + viewW() + 50, y: game.camY + viewH() * 0.34,
       r: def.r * 1.3 * 1.5, hp, maxHp: hp,
       speed: def.speed * (game.hard ? 1.08 : 1),
       dmg: def.dmg * (game.hard ? 1.2 : 1) * (1 + game.time * 0.0085),
@@ -9321,7 +9337,7 @@
     const active = game.enemies.filter((e) => {
       if (e.dead || e.boss || e.chat || e.intro > 0) return false;
       const sx = e.x - game.camX, sy = e.y - game.camY;
-      return sx > 18 && sx < W - 18 && sy > 56 && sy < H - 24;
+      return sx > 18 && sx < viewW() - 18 && sy > 56 && sy < viewH() - 24;
     });
     if (!active.length) return false;
     if (game.enemies.filter((e) => e.chat).length >= 2) return false;
@@ -9734,7 +9750,7 @@
       const before = p.hp;
       p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.15);
       if (p.hp > before + 0.5) healText(p.x, p.y - 30, "+" + Math.round(p.hp - before));
-      const radius = Math.max(W, H) * 0.62;
+      const radius = Math.max(viewW(), viewH()) * 0.62;
       game.blasts.push({ x: p.x, y: p.y, r: radius, life: 0, max: 0.6, ult: true, coffee: true });
       game.blasts.push({ x: p.x, y: p.y, r: radius * 0.62, life: 0, max: 0.45, ult: true, coffee: true });
       const dmg = 55 + lv * 6;
@@ -9769,7 +9785,7 @@
       // 卷王：涡轮风暴
       game.hitstop = 0.13; game.flash = 0.8; game.shake = 18; game.punch = Math.max(game.punch || 0, 1.8);
       p.iFrame = 1.5;
-      const radius = Math.min(430, Math.max(W, H) * 0.5);
+      const radius = Math.min(530, Math.max(viewW(), viewH()) * 0.5);
       game.blasts.push({ x: p.x, y: p.y, r: radius, life: 0, max: 0.6, ult: true });
       game.blasts.push({ x: p.x, y: p.y, r: radius * 0.85, life: 0, max: 0.55, melee: "wind" });
       const dmg = 70 + lv * 7;
@@ -9834,7 +9850,7 @@
       p.iFrame = 1.6;
       p.shield = Math.min(4, (p.shield || 0) + 2);
       p.shieldMax = Math.max(p.shieldMax || 3, p.shield);
-      const radius = Math.max(W, H) * 0.55;
+      const radius = Math.max(viewW(), viewH()) * 0.55;
       game.blasts.push({ x: p.x, y: p.y, r: radius, life: 0, max: 0.65, ult: true });
       game.blasts.push({ x: p.x, y: p.y, r: radius * 0.58, life: 0, max: 0.45, charm: true });
       const dmg = 78 + lv * 8;
@@ -9888,8 +9904,8 @@
     game.shake = 18;
     game.punch = Math.max(game.punch || 0, 1.8);
     p.iFrame = 1.8;
-    game.blasts.push({ x: p.x, y: p.y, r: Math.max(W, H) * 1.1, life: 0, max: 0.6, ult: true });
-    game.blasts.push({ x: p.x, y: p.y, r: Math.max(W, H) * 0.66, life: 0, max: 0.45, ult: true });
+    game.blasts.push({ x: p.x, y: p.y, r: Math.max(viewW(), viewH()) * 1.1, life: 0, max: 0.6, ult: true });
+    game.blasts.push({ x: p.x, y: p.y, r: Math.max(viewW(), viewH()) * 0.66, life: 0, max: 0.45, ult: true });
     for (const e of game.enemies) {
       if (e.dead) continue;
       const dx = e.x - p.x;
@@ -10828,8 +10844,8 @@
     if (p.petKey && PETS[p.petKey] && !game.pet) {
       game.pet = { x: p.x - 34, y: p.y + 12, phase: 0, timer: 1.2, dash: null, alive: true };
     }
-    game.camX = p.x - W / 2;
-    game.camY = p.y - H / 2;
+    game.camX = p.x - viewW() / 2;
+    game.camY = p.y - viewH() / 2;
 
     p.iFrame = Math.max(0, p.iFrame - dt);
     p.hitFlash = Math.max(0, p.hitFlash - dt);
@@ -11893,7 +11909,7 @@
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       b.life -= dt;
-      if (b.life <= 0 || b.x < game.camX - 160 || b.x > game.camX + W + 160 || b.y < game.camY - 160 || b.y > game.camY + H + 160) {
+      if (b.life <= 0 || b.x < game.camX - 160 || b.x > game.camX + viewW() + 160 || b.y < game.camY - 160 || b.y > game.camY + viewH() + 160) {
         b.dead = true;
         continue;
       }
@@ -12105,7 +12121,7 @@
       }
 
       if (s.life <= 0) s.dead = true;
-      if (s.kind !== "boom" && (s.x < game.camX - 80 || s.x > game.camX + W + 80 || s.y < game.camY - 80 || s.y > game.camY + H + 80)) s.dead = true;
+      if (s.kind !== "boom" && (s.x < game.camX - 80 || s.x > game.camX + viewW() + 80 || s.y < game.camY - 80 || s.y > game.camY + viewH() + 80)) s.dead = true;
     }
 
     /* 延迟爆炸 / 灼烧 */
@@ -12365,8 +12381,8 @@
   function render(ts) {
     const p0 = game.player;
     if (p0) {
-      game.camX = p0.x - W / 2;
-      game.camY = p0.y - H / 2;
+      game.camX = p0.x - viewW() / 2;
+      game.camY = p0.y - viewH() / 2;
     }
     const camX = game.camX || 0;
     const camY = game.camY || 0;
@@ -12384,8 +12400,11 @@
       ctx.translate(-W / 2, -H / 2);
     }
 
-    // 无限办公室：只画镜头附近的瓦片，跑到哪生成到哪
+    // 无限办公室：只画镜头附近的瓦片，跑到哪生成到哪（按 VIEW_ZOOM 缩小世界，视野更开阔）
     ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(VIEW_ZOOM, VIEW_ZOOM);
+    ctx.translate(-viewW() / 2, -viewH() / 2);
     ctx.translate(-camX, -camY);
     drawOfficeBackground(camX, camY);
     if (game.player) drawDayLight(camX, camY);
@@ -12400,6 +12419,9 @@
 
     ctx.save();
     if (game.shake > 0) ctx.translate(rand(-game.shake, game.shake), rand(-game.shake, game.shake));
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(VIEW_ZOOM, VIEW_ZOOM);
+    ctx.translate(-viewW() / 2, -viewH() / 2);
     ctx.translate(-camX, -camY);
 
     drawFires();
@@ -14230,29 +14252,61 @@
       ctx.save();
       ctx.translate(s.x, s.y);
       if (s.kind === "coin") {
-        // 回形针：亮银加粗 + 蓝色光晕
-        const gc = ctx.createRadialGradient(0, 0, 1, 0, 0, s.r * 2.3);
-        gc.addColorStop(0, "rgba(190,222,255,.45)");
-        gc.addColorStop(1, "rgba(190,222,255,0)");
+        // 回形针：顺着飞行方向朝前飞的经典双环金属回形针（三根平行钢丝 + 大 U 弯 + 小 U 弯）
+        // 蓝色光晕
+        const gc = ctx.createRadialGradient(0, 0, 1, 0, 0, s.r * 2.5);
+        gc.addColorStop(0, "rgba(170,205,255,.46)");
+        gc.addColorStop(1, "rgba(170,205,255,0)");
         ctx.fillStyle = gc;
         ctx.beginPath();
-        ctx.arc(0, 0, s.r * 2.3, 0, Math.PI * 2);
+        ctx.arc(0, 0, s.r * 2.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.rotate(s.rot);
+        const cvx = s.vx || 0, cvy = s.vy || 0;
+        const cu = s.r / 9; // 基准：普通回形针 r=9；进化环形弹 r=7 时等比缩小
+        const cAng = (cvx || cvy) ? Math.atan2(cvy, cvx) : (s.rot || 0);
+        ctx.rotate(cAng + Math.sin(game.time * 22 + (s.rot || 0) * 3) * 0.1); // 轻微飘摆而不是打转
+        ctx.scale(cu, cu);
+        // 中心线：中丝 → 左端小 U 弯 → 上丝 → 右端大 U 弯 → 下丝（留一个自由端）
+        const cR = 8.2, cCX = 3.0, cCL = -6.2, cRI = cR / 2;
+        const clipWire = () => {
+          ctx.beginPath();
+          ctx.moveTo(1.0, 0);
+          ctx.lineTo(cCL, 0);
+          ctx.arc(cCL, -cRI, cRI, Math.PI / 2, Math.PI * 1.5, false);
+          ctx.lineTo(cCX, -cR);
+          ctx.arc(cCX, 0, cR, -Math.PI / 2, Math.PI / 2, false);
+          ctx.lineTo(-7.6, cR);
+        };
         ctx.lineCap = "round";
-        ctx.strokeStyle = "#c7d6ee";
-        ctx.lineWidth = s.r * 0.46;
-        ctx.beginPath();
-        ctx.ellipse(-s.r * 0.12, 0, s.r * 0.5, s.r * 0.95, 0.25, Math.PI * 0.7, Math.PI * 2.4);
+        ctx.lineJoin = "round";
+        // 深色外描边：白天亮底面和夜晚都看得清
+        clipWire();
+        ctx.strokeStyle = "rgba(36,52,84,.94)";
+        ctx.lineWidth = 4.7;
         ctx.stroke();
-        ctx.beginPath();
-        ctx.ellipse(s.r * 0.14, 0, s.r * 0.24, s.r * 0.6, 0.25, Math.PI * 0.7, Math.PI * 2.4);
+        // 金属底色（上亮下暗的钢丝质感）
+        const mg = ctx.createLinearGradient(0, -cR, 0, cR);
+        mg.addColorStop(0, "#ffffff");
+        mg.addColorStop(0.42, "#d6e2f5");
+        mg.addColorStop(1, "#93a9cb");
+        clipWire();
+        ctx.strokeStyle = mg;
+        ctx.lineWidth = 3.0;
         ctx.stroke();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = s.r * 0.17;
+        // 白色高光细线
         ctx.beginPath();
-        ctx.ellipse(-s.r * 0.16, -s.r * 0.08, s.r * 0.44, s.r * 0.86, 0.25, Math.PI * 0.95, Math.PI * 1.6);
+        ctx.moveTo(-0.6, -1.05);
+        ctx.lineTo(cCL, -1.05);
+        ctx.arc(cCL, -cRI, cRI, Math.PI * 0.56, Math.PI * 1.22, false);
+        ctx.lineTo(cCX, -cR - 1.05);
+        ctx.strokeStyle = "rgba(255,255,255,.95)";
+        ctx.lineWidth = 1.1;
         ctx.stroke();
+        // 自由端小圆头高光
+        ctx.fillStyle = "rgba(255,255,255,.9)";
+        ctx.beginPath();
+        ctx.arc(-7.6, cR, 0.7, 0, Math.PI * 2);
+        ctx.fill();
       } else if (s.kind === "fire") {
         // 咖啡弹（外带咖啡杯，放大 + 暖色光晕）
         const gc = ctx.createRadialGradient(0, 0, 1, 0, 0, s.r * 2.6);
