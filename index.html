@@ -1666,7 +1666,9 @@
   #levelScreen{
     background:
       radial-gradient(80% 60% at 50% 10%, rgba(255,150,120,.18), transparent 62%),
-      rgba(30,14,20,.8);
+      rgba(30,14,20,.82);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
   }
   .level-panel{max-width:448px; padding:4px 12px 18px}
   .level-head{margin:14px 0 14px; text-align:center; color:#fff4e4}
@@ -1682,11 +1684,9 @@
   .cards{display:flex; flex-direction:column; gap:12px}
   .card{
     position:relative;
-    display:grid;
-    grid-template-columns:96px 1fr auto;
-    align-items:center;
-    gap:14px;
+    display:block;
     width:100%;
+    box-sizing:border-box;
     padding:15px 16px;
     border:0;
     border-radius:16px;
@@ -1697,9 +1697,22 @@
     text-align:left;
     font:inherit;
     cursor:pointer;
+    overflow:visible;
+    -webkit-appearance:none;
+    appearance:none;
+    -webkit-tap-highlight-color:transparent;
     box-shadow:0 5px 0 rgba(150,80,60,.18), 0 12px 26px rgba(0,0,0,.24);
     transition:transform .08s, box-shadow .08s;
   }
+  .card-inner{
+    display:grid;
+    grid-template-columns:96px minmax(0, 1fr) auto;
+    grid-gap:14px;
+    gap:14px;
+    align-items:center;
+    width:100%;
+  }
+  .card-main{display:block; min-width:0; word-break:break-word; overflow-wrap:break-word}
   .card:active{transform:translateY(3px); box-shadow:0 2px 0 rgba(150,80,60,.18)}
   .card-weapon{border-left:6px solid #f0795f}
   .card-passive{border-left:6px solid #8fd3bd}
@@ -1841,25 +1854,7 @@
     white-space:nowrap;
     font-variant-numeric:tabular-nums;
     color:#e81818;
-    -webkit-text-fill-color:#e81818;
-    filter:drop-shadow(0 0 3px rgba(255,226,130,.95)) drop-shadow(0 0 8px rgba(255,205,85,.85)) drop-shadow(0 0 14px rgba(255,180,50,.55));
-  }
-  .card-lv::after{
-    content:"";
-    position:absolute;
-    inset:-2px -5px;
-    background:linear-gradient(112deg,transparent 30%,rgba(255,255,255,.5) 45%,rgba(255,255,255,.12) 54%,transparent 64%);
-    background-size:240% 100%;
-    background-position:140% 0;
-    -webkit-background-clip:border-box;
-    background-clip:border-box;
-    mix-blend-mode:screen;
-    pointer-events:none;
-    animation:lvGlassSheen 2.1s ease-in-out infinite;
-  }
-  @keyframes lvGlassSheen{
-    0%,30%{background-position:140% 0;}
-    100%{background-position:-110% 0;}
+    text-shadow:0 0 3px rgba(255,226,130,.95), 0 0 8px rgba(255,205,85,.7), 0 0 14px rgba(255,180,50,.45);
   }
   .card-evolution .card-lv{color:#e81818; font-weight:900}
   .card-owned{font-size:11.5px}
@@ -2132,6 +2127,11 @@
   #levelScreen.show .cards .card:nth-child(1){animation-delay:.07s}
   #levelScreen.show .cards .card:nth-child(2){animation-delay:.14s}
   #levelScreen.show .cards .card:nth-child(3){animation-delay:.21s}
+  @media (prefers-reduced-motion: reduce){
+    #levelScreen.show .level-panel,
+    #levelScreen.show .level-ribbon,
+    #levelScreen.show .cards .card{animation:none}
+  }
   @keyframes cardIn{from{opacity:0; transform:translateY(24px) scale(.93);} to{opacity:1; transform:none;}}
   @keyframes ribbonIn{0%{opacity:0; transform:scale(.35) rotate(-8deg);} 60%{opacity:1; transform:scale(1.16) rotate(2deg);} 100%{opacity:1; transform:scale(1) rotate(0);}}
   @keyframes levelPanelIn{from{opacity:0; transform:translateY(20px) scale(.95);} to{opacity:1; transform:none;}}
@@ -8546,21 +8546,23 @@
       btn.type = "button";
       btn.className = "card card-" + c.kind + (c.nearEvo ? " near-evo" : "");
       btn.innerHTML =
-        '<span class="card-icon tier-' + info.tier + (info.evo ? " evo" : "") + '" style="background:' + info.bg + '">' +
-          '<span class="card-art">' + info.art + "</span>" +
-          pipsHtml +
+        '<span class="card-inner">' +
+          '<span class="card-icon tier-' + info.tier + (info.evo ? " evo" : "") + '" style="background:' + info.bg + '">' +
+            '<span class="card-art">' + info.art + "</span>" +
+            pipsHtml +
+          "</span>" +
+          '<span class="card-main"><span class="card-head"><b>' + info.name + '</b><em class="card-kind kind-' + kindInfo.type + '">' + kindInfo.label + "</em></span><small>" + info.desc + "</small></span>" +
+          '<span class="card-lv">' +
+            (c.kind === "incense" ? "补给" : c.kind === "evolution" ? "进化" :
+              c.kind === "weapon" && SLOT_WEAPONS.includes(c.id)
+                ? (c.level === 0 ? "新武器" : (c.nearEvo ? "可进化" : "Lv." + c.level + " → " + (c.level + 1)))
+                : (() => {
+                  const skillNew = c.kind === "passive" || (c.kind === "weapon" && SKILL_WEAPONS.includes(c.id));
+                  return c.level === 0 ? (skillNew ? "新技能" : "新") : (c.nearEvo ? "可进化" : "Lv." + c.level + " → " + (c.level + 1));
+                })()) +
+          "</span>" +
         "</span>" +
         ownedHtml +
-        '<span class="card-main"><span class="card-head"><b>' + info.name + '</b><em class="card-kind kind-' + kindInfo.type + '">' + kindInfo.label + "</em></span><small>" + info.desc + "</small></span>" +
-        '<span class="card-lv">' +
-          (c.kind === "incense" ? "补给" : c.kind === "evolution" ? "进化" :
-            c.kind === "weapon" && SLOT_WEAPONS.includes(c.id)
-              ? (c.level === 0 ? "新武器" : (c.nearEvo ? "可进化" : "Lv." + c.level + " → " + (c.level + 1)))
-              : (() => {
-                const skillNew = c.kind === "passive" || (c.kind === "weapon" && SKILL_WEAPONS.includes(c.id));
-                return c.level === 0 ? (skillNew ? "新技能" : "新") : (c.nearEvo ? "可进化" : "Lv." + c.level + " → " + (c.level + 1));
-              })()) +
-        "</span>" +
         '<span class="card-key">' + (i + 1) + "</span>";
       btn.addEventListener("click", () => chooseCard(i));
       el.cards.appendChild(btn);
