@@ -3860,17 +3860,17 @@
   const WEAPONS = {
     coin: {
       name: "回形针", icon: "针", max: 5, evolution: "万针齐发",
-      desc: (lv) => ["自动发射回形针", "伤害 +4", "伤害 +4，回形针 +1", "伤害 +4，弹射 +1", "伤害 +8，回形针 +1"][Math.min(lv, 4)],
+      desc: (lv) => ["自动发射回形针", "伤害 +3", "伤害 +3，回形针 +1", "伤害 +3，弹射 +1", "伤害 +6，回形针 +1"][Math.min(lv, 4)],
       evoDesc: "回形针弹射 3 次；每 4 次攻击撒一圈回形针"
     },
     fire: {
       name: "咖啡弹", icon: "咖", max: 5, evolution: "咖啡风暴",
-      desc: (lv) => ["解锁：扔出咖啡弹，范围爆炸", "爆炸范围 +8，伤害 +6", "冷却 -0.35 秒", "伤害 +6，范围 +8", "冷却 -0.35 秒"][Math.min(lv, 4)],
+      desc: (lv) => ["解锁：扔出咖啡弹，范围爆炸", "爆炸范围 +8，伤害 +8", "冷却 -0.35 秒", "伤害 +8，范围 +8", "冷却 -0.35 秒"][Math.min(lv, 4)],
       evoDesc: "爆炸连锁 2 次，并留下滚烫的咖啡渍"
     },
     tal: {
       name: "便利贴", icon: "贴", max: 5, evolution: "便签风暴",
-      desc: (lv) => ["解锁：朝上司扔出便利贴，贴住后延迟引爆", "爆炸伤害 +3", "便利贴 +1", "爆炸伤害 +3，范围 +4", "便利贴 +1"][Math.min(lv, 4)],
+      desc: (lv) => ["解锁：朝上司扔出便利贴，贴住后延迟引爆", "爆炸伤害 +4", "便利贴 +1", "爆炸伤害 +4，范围 +4", "便利贴 +1"][Math.min(lv, 4)],
       evoDesc: "多扔一张，一张引爆，全场便利贴跟着炸"
     },
     lantern: {
@@ -3948,10 +3948,10 @@
       name: "文件夹", icon: "夹", max: 5, evolution: "卷宗风暴",
       desc: (lv) => [
         "解锁：扔出文件夹，飞出去再飞回来，来回都能伤人",
-        "文件夹 +1，伤害 +6",
-        "冷却 -0.15 秒，伤害 +6",
+        "文件夹 +1，伤害 +8",
+        "冷却 -0.15 秒，伤害 +8",
         "文件夹 +1，文件夹变大",
-        "伤害 +6，冷却 -0.15 秒"
+        "伤害 +8，冷却 -0.15 秒"
       ][Math.min(lv, 4)],
       evoDesc: "文件夹 +2，体积和伤害大幅提升"
     },
@@ -3959,9 +3959,9 @@
       name: "激光笔", icon: "光", max: 5, evolution: "死亡射线",
       desc: (lv) => [
         "解锁：朝最近上司射出一道贯穿激光",
-        "伤害 +12，射线更粗",
+        "伤害 +16，射线更粗",
         "冷却 -0.15 秒，射线更长",
-        "射线 +1，伤害 +12",
+        "射线 +1，伤害 +16",
         "射线更粗更长，冷却 -0.15 秒"
       ][Math.min(lv, 4)],
       evoDesc: "射线 +1，伤害大幅提升，射线扫到即减速"
@@ -3970,10 +3970,10 @@
       name: "苍蝇拍", icon: "拍", max: 5, evolution: "无影神拍",
       desc: (lv) => [
         "解锁：朝面朝方向猛拍一记，扇形范围内的上司被拍飞",
-        "伤害 +10，拍面更大",
+        "伤害 +8，拍面更大",
         "冷却 -0.07 秒，击退更远",
-        "变成原地转一圈的大风车拍拍，伤害 +10",
-        "伤害 +10，拍面更大"
+        "变成原地转一圈的大风车拍拍，伤害 +8",
+        "伤害 +8，拍面更大"
       ][Math.min(lv, 4)],
       evoDesc: "范围更大，伤害更高，被拍到的上司眩晕"
     },
@@ -3992,9 +3992,9 @@
       name: "甩锅", icon: "锅", max: 5, evolution: "连环甩锅",
       desc: (lv) => [
         "解锁：甩出一口锅，在上司之间弹跳",
-        "伤害 +9，弹跳 +1",
+        "伤害 +12，弹跳 +1",
         "弹跳 +1，冷却 -0.12 秒",
-        "伤害 +9，弹跳 +1",
+        "伤害 +12，弹跳 +1",
         "弹跳 +1，冷却 -0.12 秒"
       ][Math.min(lv, 4)],
       evoDesc: "弹跳 +3，伤害更高，并麻痹上司"
@@ -4003,26 +4003,26 @@
       name: "电风扇", icon: "风", max: 5, evolution: "涡轮增压",
       desc: (lv) => [
         "解锁：一台电风扇绕着你转，碰到上司就削，还能吹散敌人子弹",
-        "风扇 +1，伤害 +5，体积与范围略微增大",
+        "风扇 +1，伤害 +4，体积与范围略微增大",
         "风扇 +1，转速更快，体积与范围略微增大",
-        "风扇 +1，伤害 +5，体积与范围略微增大",
+        "风扇 +1，伤害 +4，体积与范围略微增大",
         "风扇 +1，转速更快，体积与范围略微增大"
       ][Math.min(lv, 4)],
       evoDesc: "体积更大、转速更快、伤害更高，挡子弹范围更大"
     },
     stapler: {
       name: "订书机", icon: "钉", max: 5, evolution: "装订成册",
-      desc: (lv) => ["解锁：朝前方扇形连发订书钉，穿透 1 个上司", "订书钉 +1，伤害 +3", "冷却 -0.12 秒，射程更远", "订书钉 +1，伤害 +3", "冷却 -0.12 秒，穿透 +1"][Math.min(lv, 4)],
+      desc: (lv) => ["解锁：朝前方扇形连发订书钉，穿透 1 个上司", "订书钉 +1，伤害 +2", "冷却 -0.12 秒，射程更远", "订书钉 +1，伤害 +2", "冷却 -0.12 秒，穿透 +1"][Math.min(lv, 4)],
       evoDesc: "一次一大把订书钉，穿透所有上司"
     },
     kettle: {
       name: "电热水壶", icon: "壶", max: 5, evolution: "开水自由",
-      desc: (lv) => ["解锁：朝上司泼开水，命中炸开并烫伤周围", "开水 +1，伤害 +4", "爆炸范围 +8，开始留下烫地", "开水 +1，伤害 +4", "爆炸范围 +8，开水减速"][Math.min(lv, 4)],
+      desc: (lv) => ["解锁：朝上司泼开水，命中炸开并烫伤周围", "开水 +1，伤害 +5", "爆炸范围 +8，开始留下烫地", "开水 +1，伤害 +5", "爆炸范围 +8，开水减速"][Math.min(lv, 4)],
       evoDesc: "开水 +2，烫地更大更久，命中必定减速"
     },
     printer: {
       name: "打印机", icon: "印", max: 5, evolution: "全楼打印",
-      desc: (lv) => ["解锁：每隔几秒把一沓 A4 纸呈环形打向上司", "A4 纸 +2，伤害 +4", "伤害 +4，穿透 +1", "A4 纸 +2，冷却 -0.16 秒", "A4 纸 +2，伤害 +4"][Math.min(lv, 4)],
+      desc: (lv) => ["解锁：每隔几秒把一沓 A4 纸呈环形打向上司", "A4 纸 +2，伤害 +3", "伤害 +3，穿透 +1", "A4 纸 +2，冷却 -0.16 秒", "A4 纸 +2，伤害 +3"][Math.min(lv, 4)],
       evoDesc: "一圈 12 张 A4 纸螺旋射出，穿透所有上司"
     },
     machine: {
@@ -4032,7 +4032,7 @@
         "喷射距离 +14%，伤害 +2",
         "喷射范围 +10%，伤害 +2",
         "喷射距离 +14%，咖啡更烫",
-        "伤害 +4，喷射范围 +10%"
+        "伤害 +2，喷射范围 +10%"
       ][Math.min(lv, 4)],
       evoDesc: "双股热咖啡交叉喷射，范围更宽，并留下滚烫咖啡渍"
     },
@@ -4043,7 +4043,7 @@
         "光锥更长，伤害 +3",
         "光锥更宽，伤害 +3",
         "冷却更短，减速更强",
-        "光锥更长更宽，伤害 +4"
+        "光锥更长更宽，伤害 +3"
       ][Math.min(lv, 4)],
       evoDesc: "三道光锥绕身旋转扫射，被照到的上司全部开会减速"
     },
@@ -4051,10 +4051,10 @@
       name: "电脑外放", icon: "音", max: 5, evolution: "全楼广播",
       desc: (lv) => [
         "解锁：每隔几秒把电脑外放到最大声，放出一圈低音冲击波震退周围上司",
-        "冲击波范围 +18%，伤害 +5",
-        "释放间隔 -0.35 秒，伤害 +5",
-        "冲击波范围 +18%，伤害 +5",
-        "释放间隔 -0.35 秒，伤害 +5"
+        "冲击波范围 +18%，伤害 +8",
+        "释放间隔 -0.35 秒，伤害 +8",
+        "冲击波范围 +18%，伤害 +8",
+        "释放间隔 -0.35 秒，伤害 +8"
       ][Math.min(lv, 4)],
       evoDesc: "每轮连放两圈冲击波，范围更大、伤害更高，被震到的上司短暂眩晕"
     },
@@ -4062,10 +4062,10 @@
       name: "漏电插排", icon: "电", max: 5, evolution: "全楼触电",
       desc: (lv) => [
         "解锁：每隔几秒放出一道闪电，在附近的上司之间连锁传递伤害",
-        "连锁 +1，伤害 +6",
-        "冷却 -0.2 秒，伤害 +6",
-        "连锁 +1，伤害 +6",
-        "冷却 -0.2 秒，伤害 +8"
+        "连锁 +1，伤害 +9",
+        "冷却 -0.2 秒，伤害 +9",
+        "连锁 +1，伤害 +9",
+        "冷却 -0.2 秒，伤害 +10"
       ][Math.min(lv, 4)],
       evoDesc: "连锁 +2，闪电伤害不再衰减，被电到的上司还会短暂麻痹"
     },
@@ -4073,17 +4073,28 @@
       name: "放屁", icon: "屁", max: 5, evolution: "生化武器",
       desc: (lv) => [
         "解锁：憋不住时朝上司放出一团会自动追踪的毒气，持续熏伤并减速",
-        "毒气范围 +8，持续时间 +0.4 秒",
+        "毒气范围 +12，持续时间 +0.4 秒",
         "一次多放一团毒气，冷却 -0.3 秒",
-        "毒气范围 +8，伤害 +3",
+        "毒气范围 +12，伤害 +2",
         "一次再多放一团毒气，冷却 -0.3 秒"
       ][Math.min(lv, 4)],
       evoDesc: "毒气更宽、更持久、伤害更高，被熏到的上司减速更狠并短暂眩晕；每隔一次还会放出一个震退周围上司的「巨响屁」"
+    },
+    shred: {
+      name: "碎纸机", icon: "碎", max: 5, evolution: "绝密销毁",
+      desc: (lv) => [
+        "解锁：朝前方扇形喷出一把碎纸屑，近距离霰弹伤害并击退",
+        "碎纸屑 +2，伤害 +1",
+        "冷却 -0.12 秒，击退更远",
+        "碎纸屑 +3，扇面更宽",
+        "伤害 +1，碎纸屑 +2"
+      ][Math.min(lv, 4)],
+      evoDesc: "一次喷出满扇面碎纸，碎纸穿透并减速，击退更猛"
     }
   };
 
   // 六个武器槽可选武器；其余（画大饼/带薪摸鱼/发红包/福报）属于技能，不占槽位
-  const SLOT_WEAPONS = ["coin", "fire", "tal", "lantern", "frost", "cube", "boom", "beam", "fan", "mine", "bolt", "blade", "stapler", "kettle", "printer", "machine", "projector", "speaker", "chain", "fart"];
+  const SLOT_WEAPONS = ["coin", "fire", "tal", "lantern", "frost", "cube", "boom", "beam", "fan", "mine", "bolt", "blade", "stapler", "kettle", "printer", "machine", "projector", "speaker", "chain", "fart", "shred"];
   const SKILL_WEAPONS = ["regen", "firework", "bless", "charm"];
   const MAX_SLOTS = 6;
 
@@ -6979,9 +6990,10 @@
         projector: 0,
         speaker: 0,
         chain: 0,
-        fart: 0
+        fart: 0,
+        shred: 0
       },
-      evolved: { coin: false, fire: false, tal: false, lantern: false, charm: false, regen: false, firework: false, bless: false, frost: false, cube: false, boom: false, beam: false, fan: false, mine: false, bolt: false, blade: false, stapler: false, kettle: false, printer: false, machine: false, projector: false, speaker: false, chain: false, fart: false },
+      evolved: { coin: false, fire: false, tal: false, lantern: false, charm: false, regen: false, firework: false, bless: false, frost: false, cube: false, boom: false, beam: false, fan: false, mine: false, bolt: false, blade: false, stapler: false, kettle: false, printer: false, machine: false, projector: false, speaker: false, chain: false, fart: false, shred: false },
       slots: (() => {
         const hasFire = personaKey() === "barista" || meta.nodes.censer >= 5;
         const hasBlade = personaKey() === "grinder";
@@ -7029,6 +7041,7 @@
       chainTimer: 0,
       fartTimer: 0,
       fartVolley: 0,
+      shredTimer: 0,
       caffeine: 0,
       regenFx: 0,
       regenPulse: 0,
@@ -7163,13 +7176,15 @@
     return {
       radius: 112 * (1 + (l - 1) * 0.18 + (evo ? 0.30 : 0)) * weaponRangeMult(l, evo),
       interval: Math.max(1.0, 3.3 - (l - 1) * 0.35 - (evo ? 0.55 : 0)),
-      dmg: 8 + l * 5 + (evo ? 8 : 0),
+      dmg: 16 + l * 8 + (evo ? 10 : 0),
       kb: 130 + l * 10 + (evo ? 60 : 0)
     };
   }
   function speakerPulse(p, st, lv, evo) {
     const dmg = st.dmg * damageMult("speaker");
     game.blasts.push({ x: p.x, y: p.y, r: st.radius, life: 0, max: 0.5, speaker: true });
+    game.shake = Math.max(game.shake || 0, 3.4);
+    game.particles.push({ kind: "ring", x: p.x, y: p.y, vx: 0, vy: 0, gravity: 0, r: st.radius * 0.8, color: "#eaf8ff", life: 0, max: 0.32, rot: 0, spin: 0 });
     for (const e of game.enemies) {
       if (e.dead) continue;
       const dx = e.x - p.x, dy = e.y - p.y;
@@ -7196,7 +7211,7 @@
       hits: 2 + l + (evo ? 2 : 0),
       hop: 135 + l * 6 + (evo ? 25 : 0),
       range: 320 + l * 10,
-      dmg: (10 + l * 6) * damageMult("chain") * (evo ? 1.35 : 1),
+      dmg: (16 + l * 9) * damageMult("chain") * (evo ? 1.35 : 1),
       interval: Math.max(0.85, 2.2 - (l - 1) * 0.12 - (evo ? 0.35 : 0)),
       decay: evo ? 1 : 0.85
     };
@@ -7205,6 +7220,7 @@
     const hit = new Set();
     let cur = first;
     let px = p.x, py = p.y;
+    muzzleFlash(p.x, p.y, Math.atan2(first.y - p.y, first.x - p.x), "#cfe9ff", 18);
     let dmg = st.dmg;
     for (let i = 0; i < st.hits && cur; i++) {
       hit.add(cur.id);
@@ -7226,9 +7242,9 @@
   function fartStats(lv, evo) {
     const l = Math.max(1, Math.floor(lv || 1));
     return {
-      radius: 56 + l * 8 + (evo ? 26 : 0),
+      radius: 84 + l * 12 + (evo ? 34 : 0),
       interval: Math.max(1.4, 3.4 - (l >= 2 ? 0.3 : 0) - (l >= 4 ? 0.3 : 0) - (l - 1) * 0.05 - (evo ? 0.6 : 0)),
-      dmg: (5 + l * 3) * damageMult("fart") * (evo ? 1.45 : 1),
+      dmg: (4 + l * 2.5) * damageMult("fart") * (evo ? 1.45 : 1),
       duration: 3.0 + (l >= 1 ? 0.4 : 0) + (l >= 5 ? 0.4 : 0) + (evo ? 1.4 : 0),
       count: 1 + (l >= 2 ? 1 : 0) + (l >= 4 ? 1 : 0) + (evo ? 1 : 0),
       slow: evo ? 0.9 : 0.45,
@@ -7257,6 +7273,15 @@
       });
     }
     if (game.gasClouds.length > 40) game.gasClouds.splice(0, game.gasClouds.length - 40);
+    game.particles.push({ kind: "ring", x: p.x, y: p.y, vx: 0, vy: 0, gravity: 0, r: st.radius * 0.55, color: "#cfe88a", life: 0, max: 0.26, rot: 0, spin: 0 });
+    for (let i = 0; i < 3; i++) {
+      const pa = fallbackA + rand(-0.5, 0.5);
+      game.particles.push({
+        kind: "puff", x: p.x + Math.cos(pa) * 10, y: p.y + Math.sin(pa) * 10,
+        vx: Math.cos(pa) * 40, vy: Math.sin(pa) * 40 - 10, gravity: -10,
+        r: rand(6, 9), color: "#d9f0a0", life: 0, max: rand(0.3, 0.45), rot: 0, spin: 0
+      });
+    }
     p.fartVolley = (p.fartVolley || 0) + 1;
     if (evo && p.fartVolley % 2 === 1) {
       // 巨响屁：震退并眩晕周围上司
@@ -7291,7 +7316,7 @@
     if (pk === "guard") mult *= 0.94;
     return Math.max(0.15, mult);
   }
-  const PROJECTILE_SYNERGY_WEAPONS = ["coin", "fire", "tal", "frost", "cube", "boom", "beam", "mine", "bolt", "stapler", "kettle", "printer", "machine", "projector"];
+  const PROJECTILE_SYNERGY_WEAPONS = ["coin", "fire", "tal", "frost", "cube", "boom", "beam", "mine", "bolt", "stapler", "kettle", "printer", "machine", "projector", "shred"];
   function weaponSynergyMult(p, weaponId) {
     if (!p || !weaponId) return 1;
     const pv = p.passives || {};
@@ -7345,7 +7370,7 @@
   }
 
   function coinDamage() {
-    return (8 + game.player.weapons.coin * 4) * damageMult("coin");
+    return (6 + game.player.weapons.coin * 3) * damageMult("coin");
   }
 
   function talCount(level) {
@@ -7590,6 +7615,7 @@
   });
   canvas.addEventListener("pointercancel", (e) => {
     if (e.pointerId !== game.joy.id) return;
+    if (joyTouchId !== null) return; // touch 事件还在跟手（iOS Safari 常把 pointermove 吞成 pointercancel），别自己松手
     endJoy(true);
   });
   // 指针捕获失败或事件没送到 canvas 时，在 window 上兜底：滑出画布也能继续跟手、松手能结束
@@ -7603,7 +7629,7 @@
     if (game.joy.active && e.pointerId === game.joy.id) endJoy();
   });
   window.addEventListener("pointercancel", (e) => {
-    if (game.joy.active && e.pointerId === game.joy.id) endJoy(true);
+    if (game.joy.active && e.pointerId === game.joy.id && joyTouchId === null) endJoy(true);
   });
   window.addEventListener("blur", () => {
     resetJoy();
@@ -7615,6 +7641,10 @@
   window.addEventListener("pagehide", () => { resetJoy(); stopPlayerRun(); });
   // 长按不要弹右键菜单/放大镜，不然会把正在拖动的触摸打断
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  // iOS Safari：阻止双指缩放 / 双击放大把手势抢走（键盘和按钮照常响应）
+  document.addEventListener("gesturestart", (e) => e.preventDefault());
+  document.addEventListener("gesturechange", (e) => e.preventDefault());
+  canvas.addEventListener("dblclick", (e) => e.preventDefault());
 
   // 触屏兜底：部分 WebView 只给 touch 事件，没有 pointermove
   function touchPoint(t) {
@@ -7623,13 +7653,17 @@
   }
 
   canvas.addEventListener("touchstart", (e) => {
-    if (game.joy.active && joyTouchId === null) {
-      // pointer 事件已经接管；这里只挡住浏览器的滚动/缩放默认行为
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    if (game.joy.active && joyTouchId === null && game.joy.id !== "touch") {
+      // pointer 事件已经接管开摇杆；把这次触摸的标识也记下来：
+      // 有些浏览器（尤其 iOS Safari）之后会把 pointermove 吞掉或发 pointercancel，靠 touchmove 继续跟手
+      joyTouchId = t.identifier;
       e.preventDefault();
       return;
     }
-    const t = e.changedTouches[0];
-    if (!t) return;
+    if (game.mode !== "playing") return;
+    if (game.joy.active) resetJoy();
     const p = touchPoint(t);
     if (!beginJoy(p.x, p.y, "touch")) return;
     e.preventDefault();
@@ -7638,11 +7672,11 @@
   }, { passive: false });
 
   canvas.addEventListener("touchmove", (e) => {
+    if (!e.changedTouches || !e.changedTouches.length) return;
     if (!game.joy.active) {
-      // 没有 pointer 事件的 WebView：手指还在画布上滑动但摇杆没在响，重新接管
-      if (game.mode !== "playing" || pointerEventsSeen || joyTouchId !== null) return;
+      // 手指还在画布上滑动但摇杆没在响（pointerdown 被浏览器吞掉 / pointercancel 已被系统打断）：直接重新接管
+      if (game.mode !== "playing") return;
       const t = e.changedTouches[0];
-      if (!t) return;
       const p = touchPoint(t);
       if (beginJoy(p.x, p.y, "touch")) {
         ensureAudio();
@@ -7651,13 +7685,20 @@
       }
       return;
     }
-    if (joyTouchId === null) return;
+    if (joyTouchId === null) {
+      // 摇杆由 pointer 事件开着但还没关联 touch：关联上，顺便阻止浏览器把滑动当成滚动手势抢走
+      joyTouchId = e.changedTouches[0].identifier;
+      e.preventDefault();
+      return;
+    }
+    let handled = false;
     for (const t of e.changedTouches) {
       if (t.identifier !== joyTouchId) continue;
       const p = touchPoint(t);
       moveJoy(p.x, p.y);
-      e.preventDefault();
+      handled = true;
     }
+    if (handled || game.joy.active) e.preventDefault();
   }, { passive: false });
 
   function endTouchJoy(e, cancelled) {
@@ -8413,6 +8454,7 @@
   WEAPON_ICONS.speaker = { bg: "linear-gradient(180deg,#c8d8ff,#5a6fc8)", art: `<svg viewBox='0 0 48 48'><rect x='7' y='10' width='22' height='28' rx='4.5' fill='#3d4a66' stroke='#141c2c' stroke-width='2.2'/><circle cx='18' cy='29' r='6.2' fill='#8fe0ff' stroke='#141c2c' stroke-width='2'/><circle cx='18' cy='29' r='2.3' fill='#141c2c'/><circle cx='18' cy='17.6' r='2.7' fill='#ffd67a' stroke='#141c2c' stroke-width='1.6'/><path d='M33 16.6c3.4 3.8 3.4 9.8 0 13.6' fill='none' stroke='#f2f8ff' stroke-width='2.6' stroke-linecap='round'/><path d='M38.4 12c6 6.6 6 17.8 0 24.4' fill='none' stroke='#f2f8ff' stroke-width='2.6' stroke-linecap='round' opacity='.8'/></svg>` };
   WEAPON_ICONS.chain = { bg: "linear-gradient(180deg,#bfe8ff,#3f6fb8)", art: `<svg viewBox='0 0 48 48'><rect x='8' y='20' width='32' height='16' rx='4' fill='#eef5ff' stroke='#1f3a5a' stroke-width='2.2'/><circle cx='16' cy='28' r='2.4' fill='#3f5a78'/><circle cx='24' cy='28' r='2.4' fill='#3f5a78'/><circle cx='32' cy='28' r='2.4' fill='#3f5a78'/><path d='M12 20c-2-6 2-8-1-12' fill='none' stroke='#3f5a78' stroke-width='2.2' stroke-linecap='round'/><path d='M26 4l-7 11h5l-2 9 8-11h-5z' fill='#ffe27a' stroke='#7a421c' stroke-width='1.8' stroke-linejoin='round'/><path d='M38 11l4 3M36 17h5' stroke='#8fe0ff' stroke-width='2.2' stroke-linecap='round'/></svg>` };
   WEAPON_ICONS.fart = { bg: "linear-gradient(180deg,#e2f5b0,#7fae3c)", art: `<svg viewBox='0 0 48 48'><path d='M13 34a8 8 0 01-1-15.8A10 10 0 0122 12a8 8 0 017 4 7 7 0 016 12.6A8 8 0 0134 34z' fill='#eaf7c0' stroke='#3f5a1c' stroke-width='2.2' stroke-linejoin='round'/><circle cx='18' cy='24' r='2' fill='#8fae4a'/><circle cx='25' cy='21' r='1.6' fill='#8fae4a'/><circle cx='29' cy='28' r='1.8' fill='#8fae4a'/><path d='M16 8q-2-3 0-5M24 7q-2-3 0-5M32 9q-2-3 0-4' fill='none' stroke='#8fae4a' stroke-width='2.2' stroke-linecap='round'/></svg>` };
+  WEAPON_ICONS.shred = { bg: "linear-gradient(180deg,#d5ecf7,#5f93b8)", art: `<svg viewBox='0 0 48 48'><rect x='14' y='4.5' width='20' height='12' rx='2' fill='#fff7ec' stroke='#27465c' stroke-width='2'/><path d='M18.5 8.5h11M18.5 12h7' stroke='#b8c2d2' stroke-width='1.6' stroke-linecap='round'/><rect x='9' y='15' width='30' height='15' rx='4' fill='#eaf4fb' stroke='#27465c' stroke-width='2.2'/><rect x='15' y='19' width='18' height='4' rx='2' fill='#3f5a78'/><circle cx='34' cy='25' r='2' fill='#7cc7ae'/><path d='M16 31l-2 10M22 31l1 11M28 31l-1 10M34 31l2 11' stroke='#5f93b8' stroke-width='2.4' stroke-linecap='round'/></svg>` };
   WEAPON_ICONS.cube = { bg: "linear-gradient(180deg,#e3f6ff,#6fb7e8)", art: `<svg viewBox='0 0 48 48'><g stroke='#2f6f9e' stroke-width='2' stroke-linejoin='round'><path d='M12 20l7-6h16l-7 6z' fill='#eaf8ff'/><path d='M12 20h16v17H12z' fill='#b9e6ff'/><path d='M28 20l7-6v17l-7 6z' fill='#86cdf2'/><path d='M15 23h5v4h-5z' fill='#fff' opacity='.9' stroke='none'/></g><g stroke='#2f6f9e' stroke-width='1.8' stroke-linejoin='round'><path d='M31 31l5-4h9l-5 4z' fill='#eaf8ff'/><path d='M31 31h9v9h-9z' fill='#bfe8ff'/><path d='M40 31l5-4v9l-5 4z' fill='#8fd0f4'/></g><path d='M11 11l1.4 3 3 1.4-3 1.4-1.4 3-1.4-3-3-1.4 3-1.4z' fill='#fff' opacity='.9'/></svg>` };
 
   const PASSIVE_ICONS = {
@@ -9593,6 +9635,27 @@
     if (game.particles.length > 320) game.particles.splice(0, game.particles.length - 320);
   }
 
+  // 枪口/出手闪光：锥形枪口焰 + 火星，远程武器开火时的通用打击反馈
+  function muzzleFlash(x, y, ang, color, size) {
+    const fx = x + Math.cos(ang) * 16;
+    const fy = y + Math.sin(ang) * 16 - 4;
+    game.particles.push({
+      kind: "flash", x: fx, y: fy, vx: Math.cos(ang) * 46, vy: Math.sin(ang) * 46,
+      gravity: 0, r: size || 16, color: color || "#fff2c8", life: 0, max: 0.14, rot: ang, spin: 0
+    });
+    for (let i = 0; i < 3; i++) {
+      const a = ang + rand(-0.42, 0.42);
+      const sp = rand(130, 280);
+      game.particles.push({
+        kind: "spark", x: fx, y: fy,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        r: rand(3.2, 6), color: color || "#fff2c8",
+        life: 0, max: rand(0.1, 0.17), gravity: 40, rot: a, spin: 0
+      });
+    }
+    if (game.particles.length > 560) game.particles.splice(0, game.particles.length - 560);
+  }
+
   // 敌人死亡碎片：按敌人主色飘出几片小纸片
   function spawnShards(x, y, color, n) {
     for (let i = 0; i < n; i++) {
@@ -9620,6 +9683,11 @@
     const boss = !!e.boss, elite = !!e.elite;
     const big = boss ? 2.1 : (elite ? 1.45 : 1);
     const exMax = boss ? 1.8 : (elite ? 1.45 : 1.2);
+    game.particles.push({
+      kind: "ring", x: e.x, y: e.y, vx: 0, vy: 0, gravity: 0,
+      r: Math.max(20, e.r * 1.7) * big, color: e.color || "#ffd67a",
+      life: 0, max: boss ? 0.4 : 0.26, rot: 0, spin: 0
+    });
     game.killFx.push({
       x: e.x, y: e.y, t: 0, max: exMax,
       exMax,
@@ -9673,19 +9741,25 @@
 
   // 命中火花：每次挨打溅出几道亮线（暴击更亮更多）
   function spawnHitSparks(x, y, crit, kx, ky) {
-    const n = crit ? 6 : 2;
+    const n = crit ? 9 : 4;
     const base = (kx || ky) ? Math.atan2(ky || 0, kx || 0) : RAND() * Math.PI * 2;
     for (let i = 0; i < n; i++) {
       const a = base + rand(-0.85, 0.85) + (i % 2 ? Math.PI * 0.42 : 0);
-      const sp = rand(130, 270) * (crit ? 1.3 : 1);
+      const sp = rand(150, 320) * (crit ? 1.3 : 1);
       game.particles.push({
         kind: "spark", x, y,
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        r: rand(5, 9) * (crit ? 1.3 : 1),
+        r: rand(5.5, 10) * (crit ? 1.35 : 1),
         color: crit ? "#ffe14a" : "#fff7ec",
-        life: 0, max: rand(0.15, 0.24), gravity: 160, rot: a, spin: 0
+        life: 0, max: rand(0.16, 0.26), gravity: 160, rot: a, spin: 0
       });
     }
+    // 命中冲击环：每一下都有，暴击更大更亮
+    game.particles.push({
+      kind: "ring", x, y, vx: 0, vy: 0, gravity: 0,
+      r: crit ? 26 : 17, color: crit ? "#ffe14a" : "#fff3d0",
+      life: 0, max: crit ? 0.24 : 0.18, rot: 0, spin: 0
+    });
     if (game.particles.length > 560) game.particles.splice(0, game.particles.length - 560);
   }
 
@@ -10002,15 +10076,34 @@
         game.hitstop = Math.max(game.hitstop || 0, 0.032);
         game.punch = Math.max(game.punch || 0, e.boss ? 0.85 : 0.48);
         if (e.hp > 0) spawnCritFx(e);
+      } else if (dmg >= 38) {
+        // 重击（慢速高伤武器）：轻微顿帧 + 屏幕冲击，打起来更有分量
+        game.hitstop = Math.max(game.hitstop || 0, dmg >= 70 ? 0.032 : 0.02);
+        game.punch = Math.max(game.punch || 0, dmg >= 70 ? (e.boss ? 0.6 : 0.4) : 0.22);
       }
-      game.texts.push({
-        x: e.x + rand(-7, 7),
-        y: e.y - e.r - 4,
-        text: String(Math.max(1, Math.round(dmg))),
-        crit: !!crit,
-        life: 0,
-        max: crit ? 1.15 : 0.66
-      });
+      // 伤害数字合并：0.42 秒内同一目标的连续伤害累加到同一个飘字上，避免满屏数字刷屏/卡顿
+      let dtxt = e._dmgText;
+      if (dtxt && dtxt.life < dtxt.max && dtxt.life < 0.42 && !(crit && !dtxt.crit)) {
+        dtxt._sum = (dtxt._sum || 0) + dmg;
+        dtxt.text = String(Math.max(1, Math.round(dtxt._sum)));
+        dtxt.crit = !!(dtxt.crit || crit);
+        dtxt.max = dtxt.crit ? 1.15 : 0.66;
+        dtxt.life = Math.min(dtxt.life, 0.08);
+        dtxt.x = e.x + rand(-5, 5);
+        dtxt.y = e.y - e.r - 4;
+      } else {
+        dtxt = {
+          x: e.x + rand(-7, 7),
+          y: e.y - e.r - 4,
+          text: String(Math.max(1, Math.round(dmg))),
+          _sum: dmg,
+          crit: !!crit,
+          life: 0,
+          max: crit ? 1.15 : 0.66
+        };
+        e._dmgText = dtxt;
+        game.texts.push(dtxt);
+      }
       playHit();
     }
     if (e.hp <= 0) { killEnemy(e); return true; }
@@ -10174,6 +10267,8 @@
       });
     }
     game.shake = Math.max(game.shake, 5);
+    game.punch = Math.max(game.punch || 0, 0.3);
+    game.particles.push({ kind: "ring", x, y, vx: 0, vy: 0, gravity: 0, r: radius * 0.7, color: "#ffd67a", life: 0, max: 0.3, rot: 0, spin: 0 });
     playBoom();
   }
 
@@ -11208,6 +11303,7 @@
     const ex = x1 + Math.cos(a) * length;
     const ey = y1 + Math.sin(a) * length;
     game.beams.push({ x1, y1, x2: ex, y2: ey, life: 0, max: 0.22, width: width, color: "#ffd67a" });
+    game.particles.push({ kind: "ring", x: ex, y: ey, vx: 0, vy: 0, gravity: 0, r: Math.max(16, width * 1.1), color: "#ffe6a2", life: 0, max: 0.24, rot: 0, spin: 0 });
 
     const dx = ex - x1;
     const dy = ey - y1;
@@ -11302,6 +11398,11 @@
     }
     // 学了「铁砂掌 / 太极拳」后，拍面也能打掉 / 反弹敌人子弹
     meleeBulletHit(p, p.x, p.y, radius, ang, full, false);
+    game.particles.push({
+      kind: "ring", x: p.x + Math.cos(ang) * radius * 0.42, y: p.y + Math.sin(ang) * radius * 0.42,
+      vx: 0, vy: 0, gravity: 0, r: radius * 0.55, color: evo ? "#ffd67a" : "#dff4ff",
+      life: 0, max: 0.24, rot: 0, spin: 0
+    });
     game.shake = Math.max(game.shake, 4);
   }
 
@@ -11499,6 +11600,7 @@
             dead: false
           });
         }
+        muzzleFlash(p.x, p.y, base, "#cfe2ff", 13);
 
         if (p.evolved.coin && p.volleyCount % 4 === 0) {
           for (let i = 0; i < 12; i++) {
@@ -11532,10 +11634,11 @@
             kind: "fire", x: p.x, y: p.y,
             vx: Math.cos(a) * 310, vy: Math.sin(a) * 310,
             r: 10 + p.weapons.fire * 0.5,
-            damage: (10 + p.weapons.fire * 6) * damageMult("fire"),
+            damage: (12 + p.weapons.fire * 8) * damageMult("fire"),
             radius: (55 + p.weapons.fire * 9) * weaponRangeMult(p.weapons.fire, p.evolved.fire),
             life: 0.55, rot: a, dead: false
           });
+          muzzleFlash(p.x, p.y, a, "#ffd0a0", 16);
           p.fireTimer = Math.max(1.35, 3.2 - p.weapons.fire * 0.35);
         }
       }
@@ -11548,7 +11651,7 @@
       if (p.talTimer <= 0) {
         const evo = p.evolved.tal;
         const count = talCount(talLevel) + (evo ? 1 : 0);
-        const talDamage = (6 + talLevel * 4) * damageMult("tal");
+        const talDamage = (8 + talLevel * 4) * damageMult("tal");
         let thrown = 0;
         for (let i = 0; i < count; i++) {
           const target = (i === 0 ? nearestEnemy(p.x, p.y) : randomEnemy()) || nearestEnemy(p.x, p.y);
@@ -11560,6 +11663,7 @@
             r: 10, damage: talDamage, rot: a, spin: rand(-6, 6),
             evo: !!evo, life: 1.15, dead: false
           });
+          if (i === 0) muzzleFlash(p.x, p.y, a, "#ffe9a8", 12);
           thrown++;
         }
         if (thrown > 0) {
@@ -11633,13 +11737,14 @@
               kind: "scald", x: p.x, y: p.y,
               vx: Math.cos(a) * 340, vy: Math.sin(a) * 340,
               r: (10 + lv * 0.4) * (1 + (scRng - 1) * 0.4),
-              damage: (12 + lv * 6) * damageMult("frost") * (evo ? 1.3 : 1),
+              damage: (14 + lv * 6) * damageMult("frost") * (evo ? 1.3 : 1),
               radius: (42 + lv * 5 + (evo ? 14 : 0)) * scRng,
               burnTime: 2.0 + lv * 0.3 + (evo ? 1.0 : 0),
               burnDmg: (1.6 + lv * 0.9) * damageMult("frost") * (evo ? 1.6 : 1),
               life: 1.4, rot: a, dead: false
             });
           }
+          muzzleFlash(p.x, p.y, Math.atan2(target.y - p.y, target.x - p.x), "#ffb07a", 14);
           p.iceTimer = Math.max(1.5, 2.9 - lv * 0.18 - (evo ? 0.3 : 0));
           playShot();
         }
@@ -11665,7 +11770,7 @@
               kind: "cube", x: p.x, y: p.y,
               vx: Math.cos(a) * 360, vy: Math.sin(a) * 360,
               r: (9 + lv * 0.4) * (1 + (weaponRangeMult(lv, evo) - 1) * 0.4),
-              damage: (9 + lv * 5) * damageMult("cube") * (evo ? 1.3 : 1),
+              damage: (8 + lv * 4) * damageMult("cube") * (evo ? 1.3 : 1),
               radius: radius,
               slow: 1.4 + lv * 0.22 + (evo ? 0.5 : 0),
               freezeChance: freezeChance,
@@ -11674,6 +11779,7 @@
               life: 1.3, rot: a, dead: false
             });
           }
+          muzzleFlash(p.x, p.y, Math.atan2(target.y - p.y, target.x - p.x), "#bfeaff", 14);
           p.cubeTimer = Math.max(1.4, 2.8 - lv * 0.18 - (evo ? 0.3 : 0));
           playShot();
         }
@@ -11695,7 +11801,7 @@
             kind: "boom", x: p.x, y: p.y,
             vx: Math.cos(a) * 400, vy: Math.sin(a) * 400,
             r: (12 + lv * 1.2 + (p.evolved.boom ? 4 : 0)) * (1 + (boomRng - 1) * 0.5),
-            damage: (12 + lv * 6) * damageMult("boom") * (p.evolved.boom ? 1.5 : 1),
+            damage: (16 + lv * 8) * damageMult("boom") * (p.evolved.boom ? 1.5 : 1),
             range: (200 + lv * 16) * boomRng,
             traveled: 0,
             phase: "out",
@@ -11704,6 +11810,7 @@
             life: 6, dead: false
           });
         }
+        muzzleFlash(p.x, p.y, base, "#ffe08a", 15);
         p.boomTimer = Math.max(1.2, 2.6 - lv * 0.15 - (p.evolved.boom ? 0.4 : 0));
         playShot();
       }
@@ -11716,7 +11823,7 @@
         const lv = p.weapons.beam;
         const evo = p.evolved.beam;
         const count = 1 + (lv >= 4 ? 1 : 0) + (evo ? 1 : 0);
-        const dmg = (20 + lv * 12) * damageMult("beam") * (evo ? 1.8 : 1);
+        const dmg = (28 + lv * 16) * damageMult("beam") * (evo ? 1.8 : 1);
         const beamRng = weaponRangeMult(lv, evo);
         const width = (18 + lv * 4 + (evo ? 8 : 0)) * beamRng;
         const length = (420 + lv * 20 + (evo ? 140 : 0)) * beamRng;
@@ -11735,6 +11842,7 @@
             ty = p.y + Math.sin(a) * 200;
           }
           fireBeam(p.x, p.y, tx, ty, length, width, dmg, evo);
+          if (i === 0) muzzleFlash(p.x, p.y, Math.atan2(ty - p.y, tx - p.x), "#ffe6a2", 22);
         }
         p.beamTimer = Math.max(1.0, 2.4 - lv * 0.15 - (evo ? 0.4 : 0));
         playShot();
@@ -11748,7 +11856,7 @@
         const lv = p.weapons.fan;
         const evo = p.evolved.fan;
         const radius = (74 + lv * 5 + (evo ? 10 : 0)) * weaponMeleeMult(lv, evo);
-        const dmg = (18 + lv * 10) * damageMult("fan") * (evo ? 1.4 : 1);
+        const dmg = (16 + lv * 8) * damageMult("fan") * (evo ? 1.4 : 1);
         // 近战拍击自动朝最近的敌人拍；周围没有敌人时再按移动/朝向方向
         const fanTarget = nearestEnemy(p.x, p.y);
         const ang = fanTarget
@@ -11807,7 +11915,7 @@
           const lv = p.weapons.bolt;
           const evo = p.evolved.bolt;
           const maxHits = 2 + lv + (evo ? 3 : 0);
-          const dmg = (16 + lv * 9) * damageMult("bolt") * (evo ? 1.5 : 1);
+          const dmg = (22 + lv * 12) * damageMult("bolt") * (evo ? 1.5 : 1);
           const a0 = Math.atan2(target.y - p.y, target.x - p.x);
           // 先真的从主角手里把锅甩出去（可见的飞行轨迹），命中后再连环弹
           game.shots.push({
@@ -11816,6 +11924,7 @@
             r: 13, damage: dmg, chainLeft: maxHits - 1, evo: !!evo,
             rot: a0, spin: 0, life: 1.3, hit: new Set(), dead: false
           });
+          muzzleFlash(p.x, p.y, a0, "#ffe6a2", 17);
           p.boltTimer = Math.max(0.9, 2.0 - lv * 0.12 - (evo ? 0.3 : 0));
           playShot();
         } else {
@@ -11829,7 +11938,7 @@
       const lv = p.weapons.blade;
       const evo = p.evolved.blade;
       const { count, orbit, wr, spin } = fanBladeStats(lv, evo);
-      const dmg = (8 + lv * 5) * damageMult("blade") * (evo ? 1.4 : 1);
+      const dmg = (6 + lv * 4) * damageMult("blade") * (evo ? 1.4 : 1);
       for (let i = 0; i < count; i++) {
         const a = game.time * spin + (i * Math.PI * 2) / count;
         const bx = p.x + Math.cos(a) * orbit;
@@ -11859,7 +11968,7 @@
         const target = nearestEnemy(p.x, p.y);
         const base = target ? Math.atan2(target.y - p.y, target.x - p.x) : (p.facing > 0 ? 0 : Math.PI);
         const count = 2 + lv + (evo ? 3 : 0);
-        const dmg = (7 + lv * 3) * damageMult("stapler") * (evo ? 1.5 : 1);
+        const dmg = (6 + lv * 2) * damageMult("stapler") * (evo ? 1.5 : 1);
         for (let i = 0; i < count; i++) {
           const a = base + (i - (count - 1) / 2) * 0.13 + rand(-0.03, 0.03);
           game.shots.push({
@@ -11869,6 +11978,7 @@
             hit: new Set(), rot: a, life: 0.6, dead: false
           });
         }
+        muzzleFlash(p.x, p.y, base, "#dfe9ff", 15);
         p.stapleTimer = Math.max(0.5, 1.15 - lv * 0.1 - (evo ? 0.2 : 0));
         playShot();
       }
@@ -11890,13 +12000,14 @@
             game.shots.push({
               kind: "hot", x: p.x, y: p.y,
               vx: Math.cos(a) * 300, vy: Math.sin(a) * 300,
-              r: 11 * (1 + (hotRng - 1) * 0.4), damage: (11 + lv * 5) * damageMult("kettle") * (evo ? 1.4 : 1),
+              r: 11 * (1 + (hotRng - 1) * 0.4), damage: (12 + lv * 5) * damageMult("kettle") * (evo ? 1.4 : 1),
               radius: (42 + lv * 6 + (evo ? 16 : 0)) * hotRng,
               slow: evo ? 1.4 : (lv >= 5 ? 1.0 : 0),
               puddle: lv >= 3 || evo, puddleTime: evo ? 2.2 : 1.4, burnDmg: (2 + lv) * 0.45 * damageMult("kettle"),
               life: 1.3, rot: a, dead: false
             });
           }
+          muzzleFlash(p.x, p.y, Math.atan2(target.y - p.y, target.x - p.x), "#bfeaff", 14);
           p.kettleTimer = Math.max(1.3, 2.7 - lv * 0.16 - (evo ? 0.35 : 0));
           playShot();
         }
@@ -11911,7 +12022,7 @@
         const evo = p.evolved.printer;
         const count = evo ? 12 : 4 + (lv >= 2 ? 2 : 0) + (lv >= 4 ? 2 : 0);
         const baseA = game.time * 0.7;
-        const dmg = (8 + lv * 4) * damageMult("printer") * (evo ? 1.4 : 1);
+        const dmg = (7 + lv * 3) * damageMult("printer") * (evo ? 1.4 : 1);
         for (let i = 0; i < count; i++) {
           const a = baseA + (i * Math.PI * 2) / count;
           game.shots.push({
@@ -11921,6 +12032,7 @@
             hit: new Set(), rot: a, spin: RAND() * 6.28, life: 1.5, dead: false
           });
         }
+        game.particles.push({ kind: "ring", x: p.x, y: p.y, vx: 0, vy: 0, gravity: 0, r: 36, color: "#eef5ff", life: 0, max: 0.26, rot: 0, spin: 0 });
         p.printerTimer = Math.max(1.1, 2.5 - lv * 0.16 - (evo ? 0.4 : 0));
         playShot();
       }
@@ -11940,7 +12052,7 @@
       p.machineAngle += da * Math.min(1, dt * 9);
       const rng = (150 + lv * 14) * weaponRangeMult(lv, evo);
       const half = 0.34 + lv * 0.018 + (evo ? 0.10 : 0);
-      const dmg = (5 + lv * 2.4) * damageMult("machine") * (evo ? 1.35 : 1);
+      const dmg = (4.5 + lv * 2.2) * damageMult("machine") * (evo ? 1.35 : 1);
       p.machineTick -= dt;
       if (p.machineTick <= 0) {
         p.machineTick = evo ? 0.20 : 0.24;
@@ -12017,7 +12129,7 @@
       p.projectorPhase = (p.projectorPhase || 0) + dt * (evo ? 1.05 : 0.55);
       const rng = (250 + lv * 22) * weaponRangeMult(lv, evo);
       const half = 0.18 + lv * 0.012 + (evo ? 0.03 : 0);
-      const dmg = (6 + lv * 3.4) * damageMult("projector") * (evo ? 1.45 : 1);
+      const dmg = (5 + lv * 3) * damageMult("projector") * (evo ? 1.45 : 1);
       p.projectorTick -= dt;
       if (p.projectorTick <= 0) {
         p.projectorTick = Math.max(0.18, 0.32 - lv * 0.015 - (evo ? 0.05 : 0));
@@ -12101,6 +12213,38 @@
         const fst = fartStats(flv, fevo);
         emitFart(p, fst, fevo);
         p.fartTimer = fst.interval;
+        playShot();
+      }
+    }
+
+    /* 碎纸机：扇形霰弹，近距离喷出一把碎纸屑并击退 */
+    if (p.weapons.shred > 0) {
+      p.shredTimer -= dt;
+      if (p.shredTimer <= 0) {
+        const lv = p.weapons.shred;
+        const evo = p.evolved.shred;
+        const target = nearestEnemy(p.x, p.y);
+        const base = target ? Math.atan2(target.y - p.y, target.x - p.x) : (p.autoRun ? Math.atan2(p.dirY, p.dirX) : (p.facing > 0 ? 0 : Math.PI));
+        const count = 7 + (lv >= 2 ? 2 : 0) + (lv >= 4 ? 3 : 0) + (lv >= 5 ? 2 : 0) + (evo ? 4 : 0);
+        const spread = 0.34 + (lv >= 4 ? 0.10 : 0) + (evo ? 0.06 : 0);
+        const dmg = (5 + lv * 1.2) * damageMult("shred") * (evo ? 1.55 : 1);
+        const kb = 130 + lv * 14 + (evo ? 70 : 0);
+        for (let i = 0; i < count; i++) {
+          const a = base + (count > 1 ? (i / (count - 1) - 0.5) * 2 * spread : 0) + rand(-0.035, 0.035);
+          const sp = rand(560, 680) * (evo ? 1.06 : 1);
+          game.shots.push({
+            kind: "shred", x: p.x + Math.cos(a) * 12, y: p.y + Math.sin(a) * 12,
+            vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+            r: (5.2 + lv * 0.22 + (evo ? 1.4 : 0)) * (1 + Math.max(0, lv - 1) * 0.03),
+            damage: dmg, kb, pierce: evo ? 1 : 0,
+            hit: new Set(), rot: a, spin: rand(-14, 14),
+            life: 0.34 + (evo ? 0.07 : 0), evo: !!evo, dead: false
+          });
+        }
+        p.shredTimer = Math.max(0.55, 1.15 - (lv - 1) * 0.10 - (evo ? 0.20 : 0));
+        muzzleFlash(p.x, p.y, base, evo ? "#ffe08a" : "#d8f0ff", evo ? 26 : 20);
+        game.shake = Math.max(game.shake || 0, evo ? 4.2 : 3.2);
+        game.punch = Math.max(game.punch || 0, evo ? 0.4 : 0.28);
         playShot();
       }
     }
@@ -12588,6 +12732,23 @@
           americanoBurst(s.x, s.y, s);
           s.dead = true;
         }
+      } else if (s.kind === "shred") {
+        for (const e of game.enemies) {
+          if (e.dead || s.hit.has(e.id)) continue;
+          if (dist2(s.x, s.y, e.x, e.y) < (e.r + s.r) * (e.r + s.r)) {
+            s.hit.add(e.id);
+            const nx = e.x - s.x;
+            const ny = e.y - s.y;
+            const dd = Math.hypot(nx, ny) || 1;
+            damageEnemy(e, s.damage, false, (nx / dd) * (s.kb || 130), (ny / dd) * (s.kb || 130));
+            if (!e.dead && s.evo) {
+              e.slow = Math.max(e.slow || 0, 0.8);
+              e.slowMul = Math.min(e.slowMul || 1, 0.72);
+            }
+            if (s.pierce > 0) s.pierce -= 1;
+            else { s.dead = true; break; }
+          }
+        }
       } else if (s.kind === "staple" || s.kind === "paper" || s.kind === "carrot" || s.kind === "reflect") {
         for (const e of game.enemies) {
           if (e.dead || s.hit.has(e.id)) continue;
@@ -12921,6 +13082,12 @@
     if (game.killFx) game.killFx = game.killFx.filter((kf) => kf.t < kf.max);
     if (game.critFx) game.critFx = game.critFx.filter((cf) => cf.t < cf.max);
     game.texts = game.texts.filter((t) => t.life < t.max);
+    if (game.texts.length > 160) {
+      const dropT = game.texts.length - 160;
+      for (let i = 0; i < dropT; i++) game.texts[i].life = game.texts[i].max;
+      game.texts.splice(0, dropT);
+    }
+    if (game.particles.length > 560) game.particles.splice(0, game.particles.length - 560);
     game.blasts = game.blasts.filter((b) => b.life < b.max);
     game.arcs = game.arcs.filter((a) => a.life < a.max);
     game.beams = game.beams.filter((b) => b.life < b.max);
@@ -13857,8 +14024,12 @@
   }
 
   function drawEnemies() {
+    // 视野外裁剪：镜头外（含血条/光环余量）的敌人不画，后期怪多时省下大量绘制
+    const cvx0 = (game.camX || 0) - 130, cvy0 = (game.camY || 0) - 130;
+    const cvx1 = cvx0 + viewW() + 260, cvy1 = cvy0 + viewH() + 260;
     for (const e of game.enemies) {
       if (e.dead) continue;
+      if (!e.boss && (e.x < cvx0 || e.x > cvx1 || e.y < cvy0 || e.y > cvy1)) continue;
       const bob = Math.sin(game.time * 5 + e.phase) * 2;
       const squash = 1 + Math.sin(game.time * 6 + e.phase) * 0.04;
       ctx.save();
@@ -14897,6 +15068,25 @@
 
   function drawShots() {
     for (const s of game.shots) {
+      // 统一弹道拖尾：高速飞行的投射物身后拖一条渐隐光带
+      const vvx = s.vx || 0, vvy = s.vy || 0;
+      const vsp = Math.hypot(vvx, vvy);
+      if (vsp > 140 && s.kind !== "ghost") {
+        const tl = Math.min(32, vsp * 0.052 + (s.r || 8) * 1.4);
+        const ux = vvx / vsp, uy = vvy / vsp;
+        ctx.save();
+        const tg = ctx.createLinearGradient(s.x, s.y, s.x - ux * tl, s.y - uy * tl);
+        tg.addColorStop(0, "rgba(255,244,214,.5)");
+        tg.addColorStop(1, "rgba(255,244,214,0)");
+        ctx.strokeStyle = tg;
+        ctx.lineWidth = Math.max(3, (s.r || 8) * 1.5);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x - ux * tl, s.y - uy * tl);
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.save();
       ctx.translate(s.x, s.y);
       if (s.kind === "coin") {
@@ -15398,6 +15588,26 @@
         ctx.moveTo(-s.r * 0.42, s.r * 0.3);
         ctx.lineTo(s.r * 0.12, s.r * 0.3);
         ctx.stroke();
+      } else if (s.kind === "shred") {
+        // 碎纸屑：高速旋转的细长纸条 + 冷色光晕
+        const gs = ctx.createRadialGradient(0, 0, 1, 0, 0, s.r * 2.4);
+        gs.addColorStop(0, s.evo ? "rgba(255,220,140,.5)" : "rgba(210,235,255,.45)");
+        gs.addColorStop(1, "rgba(210,235,255,0)");
+        ctx.fillStyle = gs;
+        ctx.beginPath();
+        ctx.arc(0, 0, s.r * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.rotate(s.rot || 0);
+        ctx.fillStyle = s.evo ? "#ffe6a2" : "#fffdf2";
+        ctx.strokeStyle = s.evo ? "#b06a12" : "#7f93b5";
+        ctx.lineWidth = 1.3;
+        const sw = s.r * 2.1, sh = s.r * 0.74;
+        ctx.beginPath();
+        ctx.rect(-sw / 2, -sh / 2, sw, sh);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = s.evo ? "#e8a83c" : "#c9d4e6";
+        ctx.fillRect(-sw * 0.32, -sh * 0.2, sw * 0.34, sh * 0.4);
       } else if (s.kind === "boom") {
         // 文件夹
         ctx.rotate(s.spin || 0);
@@ -17510,6 +17720,35 @@
       const a = 1 - p.life / p.max;
       if (p.kind === "heart") {
         drawHeart(p.x, p.y, p.r, p.color, a, (p.rot || 0) + Math.sin(p.life * 6) * 0.2);
+      } else if (p.kind === "ring") {
+        const rt = p.life / p.max;
+        ctx.save();
+        ctx.globalAlpha = a * 0.9;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = Math.max(1.6, (p.r || 16) * 0.16 * a);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, (p.r || 16) * (0.4 + rt * 1.15), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (p.kind === "flash") {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot || 0);
+        ctx.globalAlpha = a;
+        const fs = (p.r || 16) * (0.8 + (1 - a) * 0.7);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.moveTo(fs * 1.7, 0);
+        ctx.quadraticCurveTo(fs * 0.4, fs * 0.16, 0, fs * 0.62);
+        ctx.quadraticCurveTo(-fs * 0.16, fs * 0.16, -fs * 0.62, 0);
+        ctx.quadraticCurveTo(-fs * 0.16, -fs * 0.16, 0, -fs * 0.62);
+        ctx.quadraticCurveTo(fs * 0.4, -fs * 0.16, fs * 1.7, 0);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.85)";
+        ctx.beginPath();
+        ctx.arc(0, 0, fs * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       } else if (p.kind === "spark") {
         ctx.save();
         ctx.translate(p.x, p.y);
@@ -17783,7 +18022,10 @@
   }
 
   function drawTexts() {
+    const tvx0 = (game.camX || 0) - 40, tvy0 = (game.camY || 0) - 60;
+    const tvx1 = tvx0 + viewW() + 80, tvy1 = tvy0 + viewH() + 120;
     for (const t of game.texts) {
+      if (t.x < tvx0 || t.x > tvx1 || t.y < tvy0 || t.y > tvy1) continue;
       const k = t.life / t.max;
       ctx.save();
       ctx.globalAlpha = 1 - k;
@@ -17869,30 +18111,33 @@
   /* ============================================================
      HUD
   ============================================================ */
+  // HUD 写入缓存：数值没变就不碰 DOM（避免每帧写 style/text 触发重排与重绘）
+  const _hudCache = {};
+  function hudWrite(key, val, fn) { if (_hudCache[key] === val) return; _hudCache[key] = val; fn(val); }
+
   function updateHud() {
     const p = game.player;
     if (!p) return;
 
-    el.hpText.textContent = Math.ceil(p.hp) + " / " + Math.ceil(p.maxHp);
-    el.hpFill.style.width = clamp((p.hp / p.maxHp) * 100, 0, 100) + "%";
-    if (game.endless) {
-      el.timer.textContent = formatTime(game.time);
-    } else {
-      el.timer.textContent = formatTime(game.duration - game.time);
-    }
+    hudWrite("hp", Math.ceil(p.hp) + " / " + Math.ceil(p.maxHp), (v) => { el.hpText.textContent = v; });
+    hudWrite("hpw", clamp((p.hp / p.maxHp) * 100, 0, 100).toFixed(1), (v) => { el.hpFill.style.width = v + "%"; });
+    const timerTxt = game.endless ? formatTime(game.time) : formatTime(game.duration - game.time);
+    hudWrite("timer", (game.endless ? "e" : "n") + timerTxt, (v) => { el.timer.textContent = timerTxt; });
     el.timer.classList.toggle("endless", game.endless);
     el.timer.classList.toggle("ending", !game.endless && (game.duration - game.time) <= 30);
     if (el.dayChip) {
       const nm = dayPeriodName(dayNightWeights(game.time, game.dayOffset || 0));
-      if (el.dayChip.textContent !== nm) el.dayChip.textContent = nm;
-      el.dayChip.classList.toggle("is-day", nm === "白天");
-      el.dayChip.classList.toggle("is-dusk", nm === "黄昏");
-      el.dayChip.classList.toggle("is-night", nm === "夜晚");
+      hudWrite("day", nm, (v) => {
+        el.dayChip.textContent = v;
+        el.dayChip.classList.toggle("is-day", v === "白天");
+        el.dayChip.classList.toggle("is-dusk", v === "黄昏");
+        el.dayChip.classList.toggle("is-night", v === "夜晚");
+      });
     }
-    el.killText.textContent = String(game.kills);
-    el.levelText.textContent = "Lv." + p.level;
-    el.xpText.textContent = Math.floor(p.xp) + " / " + p.xpNeed;
-    el.xpFill.style.width = clamp((p.xp / p.xpNeed) * 100, 0, 100) + "%";
+    hudWrite("kills", String(game.kills), (v) => { el.killText.textContent = v; });
+    hudWrite("lvl", "Lv." + p.level, (v) => { el.levelText.textContent = v; });
+    hudWrite("xp", Math.floor(p.xp) + " / " + p.xpNeed, (v) => { el.xpText.textContent = v; });
+    hudWrite("xpw", clamp((p.xp / p.xpNeed) * 100, 0, 100).toFixed(1), (v) => { el.xpFill.style.width = v + "%"; });
 
     const comboMenu = game.mode === "levelup" || game.mode === "paused" || game.mode === "revive";
     const comboOn = game.combo >= 3 && (game.mode === "playing" || comboMenu);
@@ -17933,13 +18178,13 @@
 
     const ultReady = (game.ultCd || 0) <= 0;
     const charge = ultReady ? 100 : clamp((1 - game.ultCd / Math.max(0.01, game.ultCdMax)) * 100, 0, 100);
-    el.ultRing.style.background =
-      "conic-gradient(#ffd67a " + charge.toFixed(1) + "%, rgba(255,214,122,.18) 0)";
+    const ultBg = "conic-gradient(#ffd67a " + charge.toFixed(1) + "%, rgba(255,214,122,.18) 0)";
+    hudWrite("ultbg", ultBg, (v) => { el.ultRing.style.background = v; });
     el.ultBtn.classList.toggle("ready", ultReady);
-    if (el.ultTip) el.ultTip.textContent = ultReady ? "空格 / 点击释放" : Math.ceil(game.ultCd) + " 秒冷却";
+    hudWrite("ulttip", ultReady ? "空格 / 点击释放" : Math.ceil(game.ultCd) + " 秒冷却", (v) => { if (el.ultTip) el.ultTip.textContent = v; });
     const ultDef = (PERSONAS[personaKey()] && PERSONAS[personaKey()].ult) || { icon: "拍", name: "拍桌" };
-    if (el.ultCore && el.ultCore.textContent !== ultDef.icon) el.ultCore.textContent = ultDef.icon;
-    if (el.ultBtn) el.ultBtn.setAttribute("aria-label", ultDef.name);
+    hudWrite("ulticon", ultDef.icon, (v) => { if (el.ultCore) el.ultCore.textContent = v; });
+    hudWrite("ultaria", ultDef.name, (v) => { if (el.ultBtn) el.ultBtn.setAttribute("aria-label", v); });
 
     if (el.petSkill) {
       const petOn = !!(p.petKey && PETS[p.petKey]);
@@ -17951,10 +18196,11 @@
         const rem = game.pet ? Math.max(0, game.pet.timer || 0) : 0;
         const ready = rem <= 0.02;
         const pct = ready ? 100 : clamp((1 - rem / Math.max(0.01, cdMax)) * 100, 0, 100);
-        if (el.petSkillIcon) el.petSkillIcon.textContent = pd.icon || "宠";
-        if (el.petSkillName) el.petSkillName.textContent = pd.name + " · " + pd.skill + " Lv." + plv;
-        if (el.petSkillRing) el.petSkillRing.style.background = "conic-gradient(#ffd67a " + pct.toFixed(1) + "%, rgba(255,214,122,.2) 0)";
-        if (el.petSkillState) el.petSkillState.textContent = ready ? "技能就绪 · 不会死" : ("冷却 " + rem.toFixed(1) + "s · 不会死");
+        hudWrite("peticon", pd.icon || "宠", (v) => { if (el.petSkillIcon) el.petSkillIcon.textContent = v; });
+        hudWrite("petname", pd.name + " · " + pd.skill + " Lv." + plv, (v) => { if (el.petSkillName) el.petSkillName.textContent = v; });
+        const petBg = "conic-gradient(#ffd67a " + pct.toFixed(1) + "%, rgba(255,214,122,.2) 0)";
+        hudWrite("petring", petBg, (v) => { if (el.petSkillRing) el.petSkillRing.style.background = v; });
+        hudWrite("petstate", ready ? "技能就绪 · 不会死" : ("冷却 " + rem.toFixed(1) + "s · 不会死"), (v) => { if (el.petSkillState) el.petSkillState.textContent = v; });
         el.petSkill.classList.toggle("ready", ready);
       }
     }
@@ -18005,8 +18251,8 @@
   function updateBossBar() {
     if (game.boss && !game.boss.dead) {
       el.bossBar.classList.add("show");
-      if (el.bossName) el.bossName.textContent = game.boss.bar || "大 老 板";
-      el.bossFill.style.width = clamp((game.boss.hp / game.boss.maxHp) * 100, 0, 100) + "%";
+      hudWrite("bossname", game.boss.bar || "大 老 板", (v) => { if (el.bossName) el.bossName.textContent = v; });
+      hudWrite("bossw", clamp((game.boss.hp / game.boss.maxHp) * 100, 0, 100).toFixed(1), (v) => { el.bossFill.style.width = v + "%"; });
     } else {
       el.bossBar.classList.remove("show");
     }
@@ -18367,6 +18613,7 @@
   }
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) ensureAudio();
+    else if (game.mode === "playing") togglePause(); // 切后台自动暂停，避免回来发现被打死
   });
   window.addEventListener("focus", ensureAudio);
 
