@@ -4058,17 +4058,6 @@
       ][Math.min(lv, 4)],
       evoDesc: "每轮连放两圈冲击波，范围更大、伤害更高，被震到的上司短暂眩晕"
     },
-    slipper: {
-      name: "三年没洗的拖鞋", icon: "拖", max: 5, evolution: "生化拖鞋",
-      desc: (lv) => [
-        "解锁：走过的地方留下发臭的拖鞋印，持续熏伤踩到的上司",
-        "伤害 +3，伤害带范围 +3",
-        "伤害 +3，伤害带范围 +3",
-        "伤害 +3，伤害带范围 +3",
-        "伤害 +6，伤害带范围 +3（范围有上限）"
-      ][Math.min(lv, 4)],
-      evoDesc: "伤害带更宽、更持久，被熏到的上司还会减速"
-    },
     chain: {
       name: "漏电插排", icon: "电", max: 5, evolution: "全楼触电",
       desc: (lv) => [
@@ -4094,7 +4083,7 @@
   };
 
   // 六个武器槽可选武器；其余（画大饼/带薪摸鱼/发红包/福报）属于技能，不占槽位
-  const SLOT_WEAPONS = ["coin", "fire", "tal", "lantern", "frost", "cube", "boom", "beam", "fan", "mine", "bolt", "blade", "stapler", "kettle", "printer", "machine", "projector", "speaker", "slipper", "chain", "fart"];
+  const SLOT_WEAPONS = ["coin", "fire", "tal", "lantern", "frost", "cube", "boom", "beam", "fan", "mine", "bolt", "blade", "stapler", "kettle", "printer", "machine", "projector", "speaker", "chain", "fart"];
   const SKILL_WEAPONS = ["regen", "firework", "bless", "charm"];
   const MAX_SLOTS = 6;
 
@@ -4382,7 +4371,6 @@
     slashes: [],
     mines: [],
     fires: [],
-    slipperTrail: [],
     gasClouds: [],
     delayed: [],
     allies: [],
@@ -6990,11 +6978,10 @@
         machine: 0,
         projector: 0,
         speaker: 0,
-        slipper: 0,
         chain: 0,
         fart: 0
       },
-      evolved: { coin: false, fire: false, tal: false, lantern: false, charm: false, regen: false, firework: false, bless: false, frost: false, cube: false, boom: false, beam: false, fan: false, mine: false, bolt: false, blade: false, stapler: false, kettle: false, printer: false, machine: false, projector: false, speaker: false, slipper: false, chain: false, fart: false },
+      evolved: { coin: false, fire: false, tal: false, lantern: false, charm: false, regen: false, firework: false, bless: false, frost: false, cube: false, boom: false, beam: false, fan: false, mine: false, bolt: false, blade: false, stapler: false, kettle: false, printer: false, machine: false, projector: false, speaker: false, chain: false, fart: false },
       slots: (() => {
         const hasFire = personaKey() === "barista" || meta.nodes.censer >= 5;
         const hasBlade = personaKey() === "grinder";
@@ -7040,8 +7027,6 @@
       speakerEcho: 0,
       talTimer: 0,
       chainTimer: 0,
-      slipperX: null,
-      slipperY: null,
       fartTimer: 0,
       fartVolley: 0,
       caffeine: 0,
@@ -7202,19 +7187,6 @@
         color: i % 2 ? "#8fe0ff" : "#eaf8ff", life: 0, max: rand(0.3, 0.5), gravity: 0, rot: a
       });
     }
-  }
-
-  // 三年没洗的拖鞋：走过的地方留下持续伤害的臭拖鞋印（升级加伤害与范围，范围有上限）
-  function slipperStats(lv, evo) {
-    const l = Math.max(1, Math.floor(lv || 1));
-    const dmgTable = [0, 7, 10, 13, 16, 22];
-    const baseDmg = l <= 5 ? dmgTable[l] : dmgTable[5] + (l - 5) * 3;
-    return {
-      radius: Math.min(38, 18 + Math.min(4, l - 1) * 3 + (evo ? 6 : 0)),
-      dmg: baseDmg * damageMult("slipper") * (evo ? 1.5 : 1),
-      duration: 2.6 + (evo ? 1.4 : 0),
-      slow: evo ? 0.75 : 0
-    };
   }
 
   // 漏电插排：闪电在多个上司之间链式传递（进化：伤害不衰减 + 短暂麻痹）
@@ -7785,7 +7757,6 @@
     game.slashes.length = 0;
     game.mines.length = 0;
     game.fires.length = 0;
-    game.slipperTrail.length = 0;
     game.gasClouds.length = 0;
     game.delayed.length = 0;
     game.allies.length = 0;
@@ -8172,7 +8143,6 @@
     game.slashes.length = 0;
     game.mines.length = 0;
     game.fires.length = 0;
-    game.slipperTrail.length = 0;
     game.gasClouds.length = 0;
     game.delayed.length = 0;
     game.allies.length = 0;
@@ -8441,7 +8411,6 @@
   WEAPON_ICONS.machine = { bg: "linear-gradient(180deg,#e8c8a8,#8a5a3c)", art: `<svg viewBox='0 0 48 48'><rect x='10' y='8' width='28' height='32' rx='5' fill='#d9b08a' stroke='#4a2e1c' stroke-width='2.2'/><rect x='14' y='12' width='20' height='9' rx='2' fill='#3a2418'/><path d='M17 17h5M24 17h5' stroke='#ffd9a8' stroke-width='2' stroke-linecap='round'/><rect x='16' y='25' width='16' height='9' rx='2' fill='#fff7ec' stroke='#4a2e1c' stroke-width='1.8'/><path d='M24 25v9' stroke='#b97745' stroke-width='1.6'/><path d='M18 39h12' stroke='#4a2e1c' stroke-width='2.4' stroke-linecap='round'/></svg>` };
   WEAPON_ICONS.projector = { bg: "linear-gradient(180deg,#d6f3ff,#5aa8d8)", art: `<svg viewBox='0 0 48 48'><rect x='8' y='18' width='24' height='18' rx='4' fill='#eaf8ff' stroke='#24506a' stroke-width='2.2'/><circle cx='26' cy='27' r='5' fill='#8fd8ff' stroke='#24506a' stroke-width='2'/><path d='M32 24l9-5v16l-9-5z' fill='#bff0ff' stroke='#24506a' stroke-width='2' stroke-linejoin='round'/><path d='M12 12h16M14 9h8' stroke='#24506a' stroke-width='2' stroke-linecap='round'/><path d='M14 36v4M26 36v4' stroke='#24506a' stroke-width='2.4' stroke-linecap='round'/></svg>` };
   WEAPON_ICONS.speaker = { bg: "linear-gradient(180deg,#c8d8ff,#5a6fc8)", art: `<svg viewBox='0 0 48 48'><rect x='7' y='10' width='22' height='28' rx='4.5' fill='#3d4a66' stroke='#141c2c' stroke-width='2.2'/><circle cx='18' cy='29' r='6.2' fill='#8fe0ff' stroke='#141c2c' stroke-width='2'/><circle cx='18' cy='29' r='2.3' fill='#141c2c'/><circle cx='18' cy='17.6' r='2.7' fill='#ffd67a' stroke='#141c2c' stroke-width='1.6'/><path d='M33 16.6c3.4 3.8 3.4 9.8 0 13.6' fill='none' stroke='#f2f8ff' stroke-width='2.6' stroke-linecap='round'/><path d='M38.4 12c6 6.6 6 17.8 0 24.4' fill='none' stroke='#f2f8ff' stroke-width='2.6' stroke-linecap='round' opacity='.8'/></svg>` };
-  WEAPON_ICONS.slipper = { bg: "linear-gradient(180deg,#ddd6ac,#8a7a3c)", art: `<svg viewBox='0 0 48 48'><ellipse cx='24' cy='27' rx='11.5' ry='16' fill='#e8dfc0' stroke='#5a4a20' stroke-width='2.2'/><path d='M24 15v13' stroke='#7a5a2c' stroke-width='3' stroke-linecap='round'/><path d='M24 15l-8 8M24 15l8 8' stroke='#b0542c' stroke-width='2.6' stroke-linecap='round'/><circle cx='18' cy='30' r='1.8' fill='#6b5a2e'/><circle cx='30' cy='33' r='1.6' fill='#6b5a2e'/><circle cx='22' cy='37' r='1.5' fill='#6b5a2e'/><path d='M10 13q3-3 1-6M37 15q-3-3-1-6' fill='none' stroke='#a8b85c' stroke-width='2' stroke-linecap='round'/></svg>` };
   WEAPON_ICONS.chain = { bg: "linear-gradient(180deg,#bfe8ff,#3f6fb8)", art: `<svg viewBox='0 0 48 48'><rect x='8' y='20' width='32' height='16' rx='4' fill='#eef5ff' stroke='#1f3a5a' stroke-width='2.2'/><circle cx='16' cy='28' r='2.4' fill='#3f5a78'/><circle cx='24' cy='28' r='2.4' fill='#3f5a78'/><circle cx='32' cy='28' r='2.4' fill='#3f5a78'/><path d='M12 20c-2-6 2-8-1-12' fill='none' stroke='#3f5a78' stroke-width='2.2' stroke-linecap='round'/><path d='M26 4l-7 11h5l-2 9 8-11h-5z' fill='#ffe27a' stroke='#7a421c' stroke-width='1.8' stroke-linejoin='round'/><path d='M38 11l4 3M36 17h5' stroke='#8fe0ff' stroke-width='2.2' stroke-linecap='round'/></svg>` };
   WEAPON_ICONS.fart = { bg: "linear-gradient(180deg,#e2f5b0,#7fae3c)", art: `<svg viewBox='0 0 48 48'><path d='M13 34a8 8 0 01-1-15.8A10 10 0 0122 12a8 8 0 017 4 7 7 0 016 12.6A8 8 0 0134 34z' fill='#eaf7c0' stroke='#3f5a1c' stroke-width='2.2' stroke-linejoin='round'/><circle cx='18' cy='24' r='2' fill='#8fae4a'/><circle cx='25' cy='21' r='1.6' fill='#8fae4a'/><circle cx='29' cy='28' r='1.8' fill='#8fae4a'/><path d='M16 8q-2-3 0-5M24 7q-2-3 0-5M32 9q-2-3 0-4' fill='none' stroke='#8fae4a' stroke-width='2.2' stroke-linecap='round'/></svg>` };
   WEAPON_ICONS.cube = { bg: "linear-gradient(180deg,#e3f6ff,#6fb7e8)", art: `<svg viewBox='0 0 48 48'><g stroke='#2f6f9e' stroke-width='2' stroke-linejoin='round'><path d='M12 20l7-6h16l-7 6z' fill='#eaf8ff'/><path d='M12 20h16v17H12z' fill='#b9e6ff'/><path d='M28 20l7-6v17l-7 6z' fill='#86cdf2'/><path d='M15 23h5v4h-5z' fill='#fff' opacity='.9' stroke='none'/></g><g stroke='#2f6f9e' stroke-width='1.8' stroke-linejoin='round'><path d='M31 31l5-4h9l-5 4z' fill='#eaf8ff'/><path d='M31 31h9v9h-9z' fill='#bfe8ff'/><path d='M40 31l5-4v9l-5 4z' fill='#8fd0f4'/></g><path d='M11 11l1.4 3 3 1.4-3 1.4-1.4 3-1.4-3-3-1.4 3-1.4z' fill='#fff' opacity='.9'/></svg>` };
@@ -12105,28 +12074,6 @@
       }
     }
 
-    /* 三年没洗的拖鞋：走过的地方按距离留下伤害带 */
-    if (p.weapons.slipper > 0) {
-      const slv = p.weapons.slipper, sevo = p.evolved.slipper;
-      const sst = slipperStats(slv, sevo);
-      if (p.slipperX == null || p.slipperY == null) { p.slipperX = p.x; p.slipperY = p.y; }
-      const smx = p.x - p.slipperX, smy = p.y - p.slipperY;
-      const smd = Math.hypot(smx, smy);
-      if (smd >= 11) {
-        const steps = Math.floor(smd / 11);
-        for (let i = 1; i <= steps; i++) {
-          const k = i / steps;
-          game.slipperTrail.push({
-            x: p.slipperX + smx * k, y: p.slipperY + smy * k + 2,
-            r: sst.radius, dmg: sst.dmg, life: 0, max: sst.duration,
-            tick: 0.08, ang: Math.atan2(smy, smx), slow: sst.slow, evo: !!sevo, phase: RAND() * 6.28
-          });
-        }
-        if (game.slipperTrail.length > 160) game.slipperTrail.splice(0, game.slipperTrail.length - 160);
-        p.slipperX = p.x; p.slipperY = p.y;
-      }
-    }
-
     /* 漏电插排：每隔几秒放闪电，在多个上司之间连锁传递伤害 */
     if (p.weapons.chain > 0) {
       p.chainTimer -= dt;
@@ -12239,7 +12186,6 @@
       e.charm = Math.max(0, e.charm - dt);
       e.hitFlash = Math.max(0, e.hitFlash - dt);
       e.bladeCd = Math.max(0, (e.bladeCd || 0) - dt);
-      e.slipperCd = Math.max(0, (e.slipperCd || 0) - dt);
       e.gasCd = Math.max(0, (e.gasCd || 0) - dt);
       e.slow = Math.max(0, (e.slow || 0) - dt);
       e.freeze = Math.max(0, (e.freeze || 0) - dt);
@@ -12757,29 +12703,6 @@
       }
     }
 
-    /* 三年没洗的拖鞋：伤害带持续熏伤 + 过期清理 */
-    if (game.slipperTrail && game.slipperTrail.length) {
-      for (const st of game.slipperTrail) {
-        st.life += dt;
-        st.tick -= dt;
-        if (st.tick <= 0 && st.life < st.max) {
-          st.tick = 0.4;
-          for (const e of game.enemies) {
-            if (e.dead || (e.slipperCd || 0) > 0) continue;
-            if (dist2(st.x, st.y, e.x, e.y) < (st.r + e.r) * (st.r + e.r)) {
-              e.slipperCd = 0.36;
-              damageEnemy(e, st.dmg, false);
-              if (!e.dead && st.slow > 0) {
-                e.slow = Math.max(e.slow || 0, st.slow);
-                e.slowMul = 0.68;
-              }
-            }
-          }
-        }
-      }
-      game.slipperTrail = game.slipperTrail.filter((st) => st.life < st.max);
-    }
-
     /* 放屁：毒气团飘散、持续熏伤 + 减速 */
     if (game.gasClouds && game.gasClouds.length) {
       for (const c of game.gasClouds) {
@@ -13104,7 +13027,6 @@
     ctx.translate(-camX, -camY);
 
     drawFires();
-    drawSlipperTrail();
     drawGasClouds();
     drawCoffeeSpray();
     drawProjector();
@@ -13211,66 +13133,6 @@
         ctx.beginPath();
         ctx.moveTo(wx, wy + 8);
         ctx.quadraticCurveTo(wx + wob, wy + 2, wx + wob * 0.5, wy - 8);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-  }
-
-  function drawSlipperTrail() {
-    const arr = game.slipperTrail;
-    if (!arr || !arr.length) return;
-    for (const s of arr) {
-      const fadeIn = Math.min(1, s.life / 0.12);
-      const fadeOut = Math.min(1, Math.max(0, (s.max - s.life) / 0.7));
-      const a = fadeIn * fadeOut;
-      if (a <= 0.01) continue;
-      const r = s.r;
-      ctx.save();
-      ctx.translate(s.x, s.y);
-      ctx.rotate(s.ang || 0);
-      // 泥印底晕
-      const g = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, r);
-      g.addColorStop(0, "rgba(96,80,42," + (0.44 * a).toFixed(3) + ")");
-      g.addColorStop(0.7, "rgba(120,104,58," + (0.3 * a).toFixed(3) + ")");
-      g.addColorStop(1, "rgba(120,104,58,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, r * 1.02, r * 0.82, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // 左右两只拖鞋印
-      for (let k = 0; k < 2; k++) {
-        const side = k ? 1 : -1;
-        ctx.save();
-        ctx.translate(r * (k ? 0.22 : -0.22), side * r * 0.32);
-        ctx.rotate(side * 0.24);
-        ctx.globalAlpha = 0.8 * a;
-        ctx.fillStyle = s.evo ? "#5d6b2c" : "#6b5a2e";
-        ctx.strokeStyle = "rgba(46,36,16,.62)";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, r * 0.34, r * 0.2, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.strokeStyle = "rgba(40,32,14,.55)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.14, 0);
-        ctx.lineTo(r * 0.14, 0);
-        ctx.stroke();
-        ctx.restore();
-      }
-      // 臭味飘线
-      ctx.globalAlpha = 0.6 * a;
-      ctx.strokeStyle = s.evo ? "#b9d46a" : "#c9c27a";
-      ctx.lineWidth = 1.6;
-      ctx.lineCap = "round";
-      for (let k = 0; k < 2; k++) {
-        const wx = (k ? -0.3 : 0.32) * r;
-        const wob = Math.sin(game.time * 3.4 + s.phase + k * 2) * r * 0.14;
-        ctx.beginPath();
-        ctx.moveTo(wx, -r * 0.26);
-        ctx.quadraticCurveTo(wx + wob, -r * 0.6, wx + wob * 0.5, -r * 0.96);
         ctx.stroke();
       }
       ctx.restore();
