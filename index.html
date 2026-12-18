@@ -3196,6 +3196,8 @@
   /* 3) 局内飘字 Toast 下移，320 短屏下不再压到顶部事件横幅；房间提示同样下移，不压左侧「？」教程按钮 */
   #toast{ top:43%; }
   .room-toast{ top:40%; }
+  /* 第一百零二轮：320 短屏下房间提示两行会压住左上「？」教程按钮，窄屏再下移一点 */
+  @media (max-width: 350px){ .room-toast{ top:43%; } }
   /* 事件横幅按内容取宽（此前 left:50% 的收缩宽度在 320 上只剩 160px，标题被折成「临时全员大 / 会」） */
   .event-banner{ width:max-content; max-width:86%; }
 
@@ -4818,6 +4820,35 @@
         return on ? "触发中 · 减伤 -" + Math.min(40, lv * 10) + "%" : "精力低于 50% 时触发";
       }
     },
+    hardhat: {
+      name: "安全帽", icon: "帽", desc: "精力高于 60% 时，受到伤害 -8%（每级 -8%，上限 -40%）",
+      dyn: (p) => {
+        const lv = Math.max(1, p.passives.hardhat || 0);
+        const on = p.hp > p.maxHp * 0.6 && (p.passives.hardhat || 0) > 0;
+        return on ? "触发中 · 减伤 -" + Math.min(40, lv * 8) + "%" : "精力高于 60% 时触发";
+      }
+    },
+    vest: {
+      name: "防弹工装", icon: "装", desc: "受到伤害 -5%（每级 -5%，上限 -30%）；精力上限 +8（每级 +8）",
+      dyn: (p) => {
+        const lv = Math.max(1, p.passives.vest || 0);
+        return "当前减伤 -" + Math.min(30, lv * 5) + "% · 精力上限 +" + (lv * 8);
+      }
+    },
+    checkup: {
+      name: "定期体检", icon: "检", desc: "精力上限 +15（每级 +15）；受到伤害 -3%（每级 -3%，上限 -15%）",
+      dyn: (p) => {
+        const lv = Math.max(1, p.passives.checkup || 0);
+        return "精力上限 +" + (lv * 15) + " · 当前减伤 -" + Math.min(15, lv * 3) + "%";
+      }
+    },
+    social: {
+      name: "五险一金", icon: "险", desc: "精力上限 +10%（每级 +10%，按基础上限乘算）",
+      dyn: (p) => {
+        const lv = Math.max(1, p.passives.social || 0);
+        return "当前精力上限 ×" + (1 + lv * 0.10).toFixed(2) + "（+" + (lv * 10) + "%）";
+      }
+    },
     xpboost: {
       name: "带薪学习", icon: "学", desc: "经验获取 +12%（每级 +12%）；投射类武器伤害 +6%（每级 +6%）",
       dyn: (p) => {
@@ -4894,7 +4925,7 @@
     }
   };
   // 恢复精力类技能：升级选卡时权重更高，更容易刷到
-  const HEAL_PASSIVES = ["hp", "herbal", "toilet", "coffeeDrop", "coffeeBoost", "nap", "killheal"];
+  const HEAL_PASSIVES = ["hp", "herbal", "toilet", "coffeeDrop", "coffeeBoost", "nap", "killheal", "vest", "checkup", "social"];
   // 连斩类被动：普通模式也可无限叠加，且效果按当前连斩实时计算
   const COMBO_PASSIVES = ["combo", "comborage", "comboevade", "combokeep", "combobonus"];
   const HEAL_WEAPONS = ["regen", "bless"];
@@ -7706,7 +7737,7 @@
       passives: { dmg: 0, aspd: 0, spd: 0, hp: 0, pickup: 0, crit: 0, parry: 0, reflect: 0,
         tenure: 0, muscle: 0, swift: 0, seniority: 0, elitehunter: 0, bosslayer: 0,
         toilet: 0, slack: 0, suckup: 0, flatter: 0, herbal: 0, coffee: 0, feedback: 0, combo: 0,
-        coffeeDrop: 0, coffeeBoost: 0, nap: 0, dnd: 0, caffeine: 0, projsize: 0, killheal: 0, comborage: 0, comboevade: 0, combokeep: 0, combobonus: 0, armor: 0, crisis: 0, xpboost: 0, xpgrind: 0, ultpower: 0, ultcd: 0, ult_intern: 0, ult_barista: 0, ult_grinder: 0, ult_slacker: 0, ult_nepo: 0, ult_guard: 0 },
+        coffeeDrop: 0, coffeeBoost: 0, nap: 0, dnd: 0, caffeine: 0, projsize: 0, killheal: 0, comborage: 0, comboevade: 0, combokeep: 0, combobonus: 0, armor: 0, crisis: 0, hardhat: 0, vest: 0, checkup: 0, social: 0, xpboost: 0, xpgrind: 0, ultpower: 0, ultcd: 0, ult_intern: 0, ult_barista: 0, ult_grinder: 0, ult_slacker: 0, ult_nepo: 0, ult_guard: 0 },
       level: 1,
       xp: 0,
       xpNeed: 6,
@@ -7825,7 +7856,7 @@
     const key = (game.kills || 0) + ":" + Math.floor((game.time || 0) / 10) + ":" + (game.eliteKills || 0) + ":" + (game.bossKills || 0) +
       ":" + (pv.tenure || 0) + "," + (pv.muscle || 0) + "," + (pv.swift || 0) + "," + (pv.seniority || 0) + "," + (pv.elitehunter || 0) + "," + (pv.bosslayer || 0) +
       "," + (pv.hp || 0) + "," + (pv.dmg || 0) + "," + (pv.aspd || 0) + "," + (pv.spd || 0) + "," + (pv.pickup || 0) +
-      "," + (pv.slack || 0) + "," + (pv.feedback || 0);
+      "," + (pv.slack || 0) + "," + (pv.feedback || 0) + "," + (pv.checkup || 0) + "," + (pv.social || 0) + "," + (pv.vest || 0);
     if (p._msKey === key) return;
     p._msKey = key;
     const beforeMax = p.maxHp;
@@ -7836,7 +7867,8 @@
   function recalcPlayer(p) {
     const mb = passiveMilestoneBonus(p);
     const pk = personaKey();
-    p.maxHp = Math.max(50, 100 + meta.nodes.charm * 12 + p.passives.hp * 20 + mb.hp - (pk === "grinder" ? 10 : 0) + (pk === "nepo" ? 15 : 0) + (pk === "guard" ? 25 : 0) + (p.bonusHp || 0));
+    const baseMaxHp = 100 + meta.nodes.charm * 12 + p.passives.hp * 20 + mb.hp + (p.passives.checkup || 0) * 15 + (p.passives.vest || 0) * 8 - (pk === "grinder" ? 10 : 0) + (pk === "nepo" ? 15 : 0) + (pk === "guard" ? 25 : 0) + (p.bonusHp || 0);
+    p.maxHp = Math.max(50, Math.round(baseMaxHp * (1 + (p.passives.social || 0) * 0.10)));
     p.hp = Math.min(p.hp, p.maxHp);
     p.speed = 264 * (1 + meta.nodes.shoes * 0.04) * (1 + p.passives.spd * 0.08 + (p.passives.slack || 0) * 0.05) * (pk === "slacker" ? 1.08 : 1) * ((game.dailyMods && game.dailyMods.playerSpeed) || 1);
     p.pickup = 88 * (1 + meta.nodes.cat * 0.10) * (1 + p.passives.pickup * 0.20 + (p.passives.slack || 0) * 0.12) * (pk === "slacker" ? 1.15 : 1);
@@ -8023,6 +8055,12 @@
     let mult = 1 - Math.min(0.45, (pv.armor || 0) * 0.06);
     const crisisLv = pv.crisis || 0;
     if (crisisLv > 0 && p.hp <= p.maxHp * 0.5) mult *= 1 - Math.min(0.40, crisisLv * 0.10);
+    const hardhatLv = pv.hardhat || 0;
+    if (hardhatLv > 0 && p.hp > p.maxHp * 0.6) mult *= 1 - Math.min(0.40, hardhatLv * 0.08);
+    const vestLv = pv.vest || 0;
+    if (vestLv > 0) mult *= 1 - Math.min(0.30, vestLv * 0.05);
+    const checkupLv = pv.checkup || 0;
+    if (checkupLv > 0) mult *= 1 - Math.min(0.15, checkupLv * 0.03);
     const pk = personaKey();
     if (pk === "slacker") mult *= 0.92;
     if (pk === "guard") mult *= 0.94;
@@ -9402,6 +9440,10 @@
     combobonus: { bg: "linear-gradient(180deg,#ffd6c2,#d9584a)", art: `<svg viewBox='0 0 48 48'><rect x='8' y='19' width='32' height='21' rx='4' fill='#fff7ec' stroke='#7a2a20' stroke-width='2.2'/><path d='M8 26h32' stroke='#e8604f' stroke-width='3.2'/><path d='M24 19v21' stroke='#e8604f' stroke-width='3.2'/><path d='M24 19c-4-9-14-6-9 0M24 19c4-9 14-6 9 0' fill='none' stroke='#e8604f' stroke-width='2.4' stroke-linecap='round'/><circle cx='24' cy='13' r='3' fill='#ffcf6b' stroke='#7a2a20' stroke-width='1.8'/></svg>` },
     armor: { bg: "linear-gradient(180deg,#ffd7b0,#c97a45)", art: `<svg viewBox='0 0 48 48'><path d='M24 6l14 5v11c0 9-6 15-14 20-8-5-14-11-14-20V11z' fill='#fff7ec' stroke='#7a3a1c' stroke-width='2.4' stroke-linejoin='round'/><path d='M24 12v24M14 18h20' stroke='#e8604f' stroke-width='3' stroke-linecap='round' opacity='.8'/><circle cx='24' cy='24' r='5' fill='#ffcf6b' stroke='#7a3a1c' stroke-width='1.8'/></svg>` },
     crisis: { bg: "linear-gradient(180deg,#ffc2b0,#c94a3a)", art: `<svg viewBox='0 0 48 48'><path d='M24 6l15 6v12c0 9-6 15-15 18-9-3-15-9-15-18V12z' fill='#ffe9df' stroke='#7a241c' stroke-width='2.4' stroke-linejoin='round'/><path d='M17 25h5l3-7 3 12 3-5h4' fill='none' stroke='#e8403a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>` },
+    hardhat: { bg: "linear-gradient(180deg,#ffe28a,#e0a020)", art: `<svg viewBox='0 0 48 48'><path d='M9 31c0-9 6-17 15-17s15 8 15 17v3H9z' fill='#ffd65a' stroke='#6a4a12' stroke-width='2.4' stroke-linejoin='round'/><path d='M6 34h36v4.6a2 2 0 01-2 2H8a2 2 0 01-2-2z' fill='#f0b62c' stroke='#6a4a12' stroke-width='2.4' stroke-linejoin='round'/><path d='M19 15c1 4 1 9 1 14M29 15c-1 4-1 9-1 14' fill='none' stroke='#c98a1c' stroke-width='2.2' stroke-linecap='round'/><path d='M24 10v6' stroke='#6a4a12' stroke-width='2.4' stroke-linecap='round'/></svg>` },
+    vest: { bg: "linear-gradient(180deg,#b9e6d0,#3f8a6a)", art: `<svg viewBox='0 0 48 48'><path d='M17 8l7 4 7-4 8 5-3 9-3-1v19a2 2 0 01-2 2H15a2 2 0 01-2-2V21l-3 1-3-9z' fill='#e6f7ee' stroke='#1f4f3a' stroke-width='2.4' stroke-linejoin='round'/><path d='M24 12v30' stroke='#3f8a6a' stroke-width='2.2'/><path d='M17 22h5M26 22h5M17 28h5M26 28h5' stroke='#3f8a6a' stroke-width='2.2' stroke-linecap='round'/></svg>` },
+    checkup: { bg: "linear-gradient(180deg,#ffd0d8,#d05a72)", art: `<svg viewBox='0 0 48 48'><rect x='11' y='10' width='26' height='32' rx='4' fill='#fff7ec' stroke='#6a2438' stroke-width='2.4'/><rect x='18' y='6' width='12' height='7' rx='2.4' fill='#ffcf6b' stroke='#6a2438' stroke-width='2.2'/><path d='M15 26h5l2.6-6 3.4 11 2.4-5h4.6' fill='none' stroke='#e0455f' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/></svg>` },
+    social: { bg: "linear-gradient(180deg,#c8d4ff,#5566c8)", art: `<svg viewBox='0 0 48 48'><rect x='7' y='13' width='34' height='23' rx='4.6' fill='#eef1ff' stroke='#2a3470' stroke-width='2.4'/><path d='M7 20h34' stroke='#5566c8' stroke-width='3.2'/><path d='M12 28h9M12 32h6' stroke='#5566c8' stroke-width='2.4' stroke-linecap='round'/><circle cx='33' cy='29' r='5.4' fill='#ffd65a' stroke='#6a4a12' stroke-width='2'/><path d='M33 26.4v5.2M30.8 29h4.4' stroke='#6a4a12' stroke-width='1.8' stroke-linecap='round'/></svg>` },
     xpboost: { bg: "linear-gradient(180deg,#bfe6ff,#4f8fc8)", art: `<svg viewBox='0 0 48 48'><path d='M8 12h14a6 6 0 016 6v22a5 5 0 00-5-5H8z' fill='#fff7ec' stroke='#1f4a6a' stroke-width='2.2' stroke-linejoin='round'/><path d='M40 12H26a6 6 0 00-6 6v22a5 5 0 015-5h15z' fill='#eaf6ff' stroke='#1f4a6a' stroke-width='2.2' stroke-linejoin='round'/><path d='M24 8v6M19 15l5 5 5-5' fill='none' stroke='#e8604f' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/></svg>` },
     xpgrind: { bg: "linear-gradient(180deg,#e2e9b8,#7a9a3c)", art: `<svg viewBox='0 0 48 48'><circle cx='24' cy='25' r='14' fill='#fffbe8' stroke='#3f5a1c' stroke-width='2.4'/><path d='M24 16v9l7 4' fill='none' stroke='#e8604f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/><path d='M15 8l6 4M33 8l-6 4' stroke='#3f5a1c' stroke-width='2.6' stroke-linecap='round'/></svg>` },
     ultpower: { bg: "linear-gradient(180deg,#ffcf8a,#d9301c)", art: `<svg viewBox='0 0 48 48'><path d='M27 5l-13 21h8l-3 17 15-23h-8z' fill='#fff3c4' stroke='#6a1a12' stroke-width='2.4' stroke-linejoin='round'/><path d='M9 12l4 4M39 12l-4 4M8 35l5-2M40 35l-5-2' stroke='#ffe28a' stroke-width='2.6' stroke-linecap='round'/></svg>` },
@@ -9447,7 +9489,7 @@
     { id: "charm", kind: "weapon", cond: () => (meta.stats.maxCombo || 0) >= 50, text: () => "单局最高连斩 50（最高 " + Math.min(50, meta.stats.maxCombo || 0) + "/50）" },
     { id: "firework", kind: "weapon", cond: () => (meta.stats.runs || 0) >= 10, text: () => "累计开局 10 次（" + Math.min(10, meta.stats.runs || 0) + "/10）" },
     { id: "bless", kind: "weapon", cond: () => (meta.stats.wins || 0) >= 5, text: () => "累计准点下班 5 次（" + Math.min(5, meta.stats.wins || 0) + "/5）" },
-    // —— 技能被动（39 个通用：12 个初始 + 27 个成就解锁；6 个角色专属随角色解锁）——
+    // —— 技能被动（43 个通用：12 个初始 + 31 个成就解锁；6 个角色专属随角色解锁）——
     { id: "dmg", kind: "skill", starter: true },
     { id: "aspd", kind: "skill", starter: true },
     { id: "spd", kind: "skill", starter: true },
@@ -9486,7 +9528,11 @@
     { id: "crisis", kind: "skill", cond: () => (meta.stats.deaths || 0) >= 3, text: () => "累计被优化 3 次（" + Math.min(3, meta.stats.deaths || 0) + "/3）" },
     { id: "xpgrind", kind: "skill", cond: () => (meta.stats.timePlayed || 0) >= 600, text: () => "累计游玩 10 分钟（" + Math.min(600, meta.stats.timePlayed || 0) + "/600 秒）" },
     { id: "ultcd", kind: "skill", cond: () => (meta.stats.ults || 0) >= 3, text: () => "累计释放大招 3 次（" + Math.min(3, meta.stats.ults || 0) + "/3）" },
-    { id: "ultpower", kind: "skill", cond: () => (meta.stats.ults || 0) >= 10, text: () => "累计释放大招 10 次（" + Math.min(10, meta.stats.ults || 0) + "/10）" }
+    { id: "ultpower", kind: "skill", cond: () => (meta.stats.ults || 0) >= 10, text: () => "累计释放大招 10 次（" + Math.min(10, meta.stats.ults || 0) + "/10）" },
+    { id: "hardhat", kind: "skill", cond: () => (meta.stats.eliteKills || 0) >= 3, text: () => "累计击败 3 个精英（" + Math.min(3, meta.stats.eliteKills || 0) + "/3）" },
+    { id: "vest", kind: "skill", cond: () => (meta.stats.deaths || 0) >= 1, text: () => "累计被优化 1 次（" + Math.min(1, meta.stats.deaths || 0) + "/1）" },
+    { id: "checkup", kind: "skill", cond: () => (meta.stats.runs || 0) >= 2, text: () => "累计开局 2 次（" + Math.min(2, meta.stats.runs || 0) + "/2）" },
+    { id: "social", kind: "skill", cond: () => (meta.stats.wins || 0) >= 2, text: () => "累计准点下班 2 次（" + Math.min(2, meta.stats.wins || 0) + "/2）" }
   ];
   const UNLOCK_MAP = {};
   UNLOCK_DEFS.forEach((d) => { UNLOCK_MAP[d.id] = d; });
@@ -10561,7 +10607,7 @@
       shootFlash: 0,
       strafe: RAND() < 0.5 ? 1 : -1,
       phase: RAND() * Math.PI * 2,
-      dashCd: 1.2 + RAND() * 2.6, dashCdMax: 4.5 + RAND() * 1.5, dashWind: 0, dashTime: 0,
+      dashCd: 1.2 + RAND() * 2.6, dashCdMax: 5.6 + RAND() * 1.8, dashWind: 0, dashTime: 0,
       dashAng: 0, dashVx: 0, dashVy: 0, dashDur: 0.5, dashSpd: 320,
       dead: false, boss: false
     };
@@ -10602,7 +10648,7 @@
       shootFlash: 0,
       strafe: RAND() < 0.5 ? 1 : -1,
       phase: RAND() * Math.PI * 2,
-      dashCd: 1.5 + RAND() * 2.5, dashCdMax: 4.5 + RAND() * 1.5, dashWind: 0, dashTime: 0,
+      dashCd: 1.5 + RAND() * 2.5, dashCdMax: 5.6 + RAND() * 1.8, dashWind: 0, dashTime: 0,
       dashAng: 0, dashVx: 0, dashVy: 0, dashDur: 0.5, dashSpd: 320,
       elite: true, affix: affix.key, affixName: affix.name, affixColor: affix.color,
       dead: false, boss: false
@@ -10981,14 +11027,14 @@
       intro: def.intro,
       introLine: def.lines[Math.floor(RAND() * def.lines.length)],
       taunt: 0, tauntLine: "", tauntDone: false,
-      phase2: false, phase3: false, pieCd: 3.0, shotCd: 3.8,
-      atk2Cd: 5.0, atk3Cd: 4.5, swirlCd: 0.5, swirlAng: 0, shotAlt: false,
+      phase2: false, phase3: false, pieCd: 4.2, shotCd: 4.8,
+      atk2Cd: 6.4, atk3Cd: 5.8, swirlCd: 0.6, swirlAng: 0, shotAlt: false,
       strafe: RAND() < 0.5 ? 1 : -1,
       dead: false, boss: true
     };
     if (bk === "wife" || bk === "coach") {
       // 老板娘二阶段会冲刺抓小三、团建教练会「信任背摔」冲刺（复用敌人的 dash 字段与预警线）
-      boss.dashCd = 3.0; boss.dashCdMax = 6.0; boss.dashWind = 0; boss.dashTime = 0;
+      boss.dashCd = 3.8; boss.dashCdMax = 7.2; boss.dashWind = 0; boss.dashTime = 0;
       boss.dashAng = 0; boss.dashVx = 0; boss.dashVy = 0; boss.dashDur = 0.45; boss.dashSpd = 400;
     }
     game.enemies.push(boss);
@@ -11082,22 +11128,22 @@
     const kind = e.bossKind || "ceo";
     if (kind === "ceo") {
       if (e.phase3) {
-        e.pieCd = (e.pieCd === undefined ? 3.0 : e.pieCd) - dt;
+        e.pieCd = (e.pieCd === undefined ? 4.2 : e.pieCd) - dt;
         if (e.pieCd <= 0) {
-          e.pieCd = 6.5;
+          e.pieCd = 8.0;
           castBossPie(e);
         }
       }
-      e.shotCd = (e.shotCd === undefined ? 3.8 : e.shotCd) - dt;
+      e.shotCd = (e.shotCd === undefined ? 4.8 : e.shotCd) - dt;
       if (e.shotCd <= 0) {
-        e.shotCd = e.phase3 ? 4.0 : (e.phase2 ? 5.0 : 6.2);
+        e.shotCd = e.phase3 ? 5.0 : (e.phase2 ? 6.4 : 7.8);
         const ba = Math.atan2(p.y - e.y, p.x - e.x);
         if (e.phase3) {
-          for (let i = 0; i < 12; i++) {
-            fireEnemyBullet(e, p, ba + (i * Math.PI * 2) / 12, { r: 11, sp: 94 + Math.min(34, game.time * 0.12) });
+          for (let i = 0; i < 10; i++) {
+            fireEnemyBullet(e, p, ba + (i * Math.PI * 2) / 10, { r: 11, sp: 94 + Math.min(34, game.time * 0.12) });
           }
         } else {
-          const n = e.phase2 ? 5 : 3;
+          const n = e.phase2 ? 4 : 3;
           for (let i = 0; i < n; i++) {
             fireEnemyBullet(e, p, ba + (i - (n - 1) / 2) * 0.28, { r: 11, sp: 104 + Math.min(34, game.time * 0.12) });
           }
@@ -11110,16 +11156,16 @@
       // 扔玩具：扇形弹珠，三阶段改成撒一圈
       e.shotCd -= dt;
       if (e.shotCd <= 0) {
-        e.shotCd = e.phase3 ? 2.7 : (e.phase2 ? 3.3 : 3.9);
+        e.shotCd = e.phase3 ? 3.5 : (e.phase2 ? 4.2 : 4.8);
         e.shotAlt = !e.shotAlt;
         const ba = Math.atan2(p.y - e.y, p.x - e.x);
         if (e.phase3 && !e.shotAlt) {
-          const n = 10;
+          const n = 8;
           for (let i = 0; i < n; i++) {
             fireEnemyBullet(e, p, ba + (i * Math.PI * 2) / n, { kind: "toy", r: 9, sp: 104 + Math.min(30, game.time * 0.1), dmgMul: 0.8 });
           }
         } else {
-          const n = e.phase2 ? 6 : 5;
+          const n = e.phase2 ? 5 : 4;
           for (let i = 0; i < n; i++) {
             fireEnemyBullet(e, p, ba + (i - (n - 1) / 2) * 0.22, { kind: "toy", r: 9, sp: 118 + Math.min(30, game.time * 0.1), dmgMul: 0.8 });
           }
@@ -11127,9 +11173,9 @@
         game.punch = Math.max(game.punch || 0, 0.2);
       }
       // 搞破坏：扔下几处「拆家」陷阱
-      e.atk2Cd = (e.atk2Cd === undefined ? 5.0 : e.atk2Cd) - dt;
+      e.atk2Cd = (e.atk2Cd === undefined ? 6.2 : e.atk2Cd) - dt;
       if (e.atk2Cd <= 0) {
-        e.atk2Cd = e.phase3 ? 4.6 : (e.phase2 ? 5.6 : 6.8);
+        e.atk2Cd = e.phase3 ? 6.2 : (e.phase2 ? 7.2 : 8.6);
         castKidMess(e);
         e.taunt = 1.3;
         const kidTaunts = ["嘿咻——拆咯！", "哗啦——全拆咯，比爸爸画的饼还脆！", "拆拆拆！拆完就说是你弄的！", "这个玩具归我啦，你来追我呀！"];
@@ -11141,9 +11187,9 @@
       // 查岗：扇形口红子弹
       e.shotCd -= dt;
       if (e.shotCd <= 0) {
-        e.shotCd = e.phase3 ? 3.2 : (e.phase2 ? 3.9 : 4.6);
+        e.shotCd = e.phase3 ? 4.2 : (e.phase2 ? 4.9 : 5.6);
         const ba = Math.atan2(p.y - e.y, p.x - e.x);
-        const n = e.phase3 ? 7 : 5;
+        const n = e.phase3 ? 6 : 4;
         for (let i = 0; i < n; i++) {
           fireEnemyBullet(e, p, ba + (i - (n - 1) / 2) * 0.24, { kind: "lipstick", r: 10, sp: 112 + Math.min(30, game.time * 0.1), dmgMul: 0.85 });
         }
@@ -11151,26 +11197,26 @@
       }
       // 三阶段：满场点名查岗（旋转弹幕）
       if (e.phase3) {
-        e.swirlCd = (e.swirlCd === undefined ? 0.5 : e.swirlCd) - dt;
+        e.swirlCd = (e.swirlCd === undefined ? 0.6 : e.swirlCd) - dt;
         if (e.swirlCd <= 0) {
-          e.swirlCd = 0.26;
-          e.swirlAng = (e.swirlAng || 0) + 0.52;
+          e.swirlCd = 0.46;
+          e.swirlAng = (e.swirlAng || 0) + 0.44;
           for (let i = 0; i < 2; i++) {
             fireEnemyBullet(e, p, e.swirlAng + i * Math.PI, { kind: "lipstick", r: 8, sp: 92, life: 3.6, dmgMul: 0.7 });
           }
         }
       }
       // 排查嫌疑人：怀疑圈陷阱
-      e.atk2Cd = (e.atk2Cd === undefined ? 5.5 : e.atk2Cd) - dt;
+      e.atk2Cd = (e.atk2Cd === undefined ? 6.8 : e.atk2Cd) - dt;
       if (e.atk2Cd <= 0) {
-        e.atk2Cd = e.phase3 ? 5.4 : (e.phase2 ? 6.1 : 7.6);
+        e.atk2Cd = e.phase3 ? 6.8 : (e.phase2 ? 7.6 : 9.2);
         castWifeSuspect(e);
       }
       // 二阶段起：抓小三冲刺
       if (e.phase2 && e.dashCd !== undefined && e.dashTime <= 0 && e.dashWind <= 0 && e.dashCd <= 0) {
         const dd = Math.hypot(p.x - e.x, p.y - e.y);
         if (dd > 70 && dd < 460) {
-          e.dashCd = e.phase3 ? 3.8 : 5.2;
+          e.dashCd = e.phase3 ? 4.6 : 6.2;
           e.dashAng = Math.atan2(p.y - e.y, p.x - e.x);
           e.dashWind = 0.58;
           e.dashDur = 0.45;
@@ -11186,18 +11232,18 @@
       // 甩「关系条」名片
       e.shotCd -= dt;
       if (e.shotCd <= 0) {
-        e.shotCd = e.phase3 ? 3.4 : (e.phase2 ? 4.1 : 4.8);
+        e.shotCd = e.phase3 ? 4.4 : (e.phase2 ? 5.1 : 5.8);
         const ba = Math.atan2(p.y - e.y, p.x - e.x);
-        const n = e.phase3 ? 7 : 5;
+        const n = e.phase3 ? 6 : 4;
         for (let i = 0; i < n; i++) {
           fireEnemyBullet(e, p, ba + (i - (n - 1) / 2) * 0.24, { kind: "card", r: 10, sp: 110 + Math.min(30, game.time * 0.1), dmgMul: 0.85 });
         }
         game.punch = Math.max(game.punch || 0, 0.2);
       }
       // 狗仗人势：叫人来撑腰（二阶段后更频繁）
-      e.atk2Cd = (e.atk2Cd === undefined ? 6.2 : e.atk2Cd) - dt;
+      e.atk2Cd = (e.atk2Cd === undefined ? 7.6 : e.atk2Cd) - dt;
       if (e.atk2Cd <= 0) {
-        e.atk2Cd = e.phase3 ? 6.2 : (e.phase2 ? 7.4 : 9.0);
+        e.atk2Cd = e.phase3 ? 7.8 : (e.phase2 ? 9.0 : 10.6);
         const n = e.phase3 ? 3 : 2;
         for (let i = 0; i < n; i++) {
           spawnEnemy();
@@ -11214,9 +11260,9 @@
         showToast("关系户叫来了跟班！", 1300);
       }
       // 特权区：为所欲为
-      e.atk3Cd = (e.atk3Cd === undefined ? 4.5 : e.atk3Cd) - dt;
+      e.atk3Cd = (e.atk3Cd === undefined ? 5.8 : e.atk3Cd) - dt;
       if (e.atk3Cd <= 0) {
-        e.atk3Cd = e.phase3 ? 5.0 : (e.phase2 ? 6.0 : 7.2);
+        e.atk3Cd = e.phase3 ? 6.2 : (e.phase2 ? 7.2 : 8.6);
         castRelVip(e);
       }
       return;
@@ -11225,9 +11271,9 @@
       // 肥皂泡：扇形泡泡弹
       e.shotCd -= dt;
       if (e.shotCd <= 0) {
-        e.shotCd = e.phase3 ? 3.0 : (e.phase2 ? 3.7 : 4.4);
+        e.shotCd = e.phase3 ? 4.0 : (e.phase2 ? 4.7 : 5.4);
         const ba = Math.atan2(p.y - e.y, p.x - e.x);
-        const n = e.phase3 ? 8 : 5;
+        const n = e.phase3 ? 6 : 4;
         for (let i = 0; i < n; i++) {
           fireEnemyBullet(e, p, ba + (i - (n - 1) / 2) * 0.24, { kind: "bubble", r: 11, sp: 102 + Math.min(28, game.time * 0.1), dmgMul: 0.8 });
         }
@@ -11235,19 +11281,19 @@
       }
       // 三阶段：旋风拖把——旋转泡泡弹幕
       if (e.phase3) {
-        e.swirlCd = (e.swirlCd === undefined ? 0.5 : e.swirlCd) - dt;
+        e.swirlCd = (e.swirlCd === undefined ? 0.6 : e.swirlCd) - dt;
         if (e.swirlCd <= 0) {
-          e.swirlCd = 0.3;
-          e.swirlAng = (e.swirlAng || 0) + 0.6;
+          e.swirlCd = 0.52;
+          e.swirlAng = (e.swirlAng || 0) + 0.5;
           for (let i = 0; i < 2; i++) {
             fireEnemyBullet(e, p, e.swirlAng + i * Math.PI, { kind: "bubble", r: 9, sp: 94, life: 3.4, dmgMul: 0.7 });
           }
         }
       }
       // 拖地：湿地陷阱
-      e.atk2Cd = (e.atk2Cd === undefined ? 5.2 : e.atk2Cd) - dt;
+      e.atk2Cd = (e.atk2Cd === undefined ? 6.4 : e.atk2Cd) - dt;
       if (e.atk2Cd <= 0) {
-        e.atk2Cd = e.phase3 ? 5.0 : (e.phase2 ? 5.8 : 6.8);
+        e.atk2Cd = e.phase3 ? 6.4 : (e.phase2 ? 7.2 : 8.4);
         castAuntieWet(e);
         const auTaunts = ["让一让，拖地了！拖把不长眼！", "小心地滑，摔了算工伤！", "别挡道，拖把可不长眼！", "阿姨拖地呢，你往哪儿站！"];
         e.taunt = 1.3;
@@ -11259,16 +11305,16 @@
       // 需求文档：扇形纸弹（三阶段偶尔撒一圈）
       e.shotCd -= dt;
       if (e.shotCd <= 0) {
-        e.shotCd = e.phase3 ? 3.1 : (e.phase2 ? 3.8 : 4.5);
+        e.shotCd = e.phase3 ? 4.1 : (e.phase2 ? 4.8 : 5.5);
         e.shotAlt = !e.shotAlt;
         const ba = Math.atan2(p.y - e.y, p.x - e.x);
         if (e.phase3 && !e.shotAlt) {
-          const n = 10;
+          const n = 8;
           for (let i = 0; i < n; i++) {
             fireEnemyBullet(e, p, ba + (i * Math.PI * 2) / n, { kind: "brief", r: 12, sp: 98 + Math.min(28, game.time * 0.1), dmgMul: 0.85 });
           }
         } else {
-          const n = e.phase2 ? 7 : 5;
+          const n = e.phase2 ? 5 : 4;
           for (let i = 0; i < n; i++) {
             fireEnemyBullet(e, p, ba + (i - (n - 1) / 2) * 0.22, { kind: "brief", r: 12, sp: 102 + Math.min(28, game.time * 0.1), dmgMul: 0.85 });
           }
@@ -11276,9 +11322,9 @@
         game.punch = Math.max(game.punch || 0, 0.2);
       }
       // 改稿红圈
-      e.atk2Cd = (e.atk2Cd === undefined ? 5.4 : e.atk2Cd) - dt;
+      e.atk2Cd = (e.atk2Cd === undefined ? 7.0 : e.atk2Cd) - dt;
       if (e.atk2Cd <= 0) {
-        e.atk2Cd = e.phase3 ? 4.8 : (e.phase2 ? 5.6 : 6.6);
+        e.atk2Cd = e.phase3 ? 6.0 : (e.phase2 ? 6.8 : 8.0);
         castClientRedline(e);
         const clTaunts = ["五彩斑斓的黑，懂？不懂就再改十版！", "logo 再放大一点，同时再缩小一点！", "我要的感觉你懂吗？不懂就继续改！", "先做十版看看感觉，明天再看第十一版。", "感觉不对，全部重做！"];
         e.taunt = 1.4;
@@ -11290,18 +11336,18 @@
       // 哨子声波：扇形弹
       e.shotCd -= dt;
       if (e.shotCd <= 0) {
-        e.shotCd = e.phase3 ? 3.0 : (e.phase2 ? 3.6 : 4.3);
+        e.shotCd = e.phase3 ? 3.9 : (e.phase2 ? 4.5 : 5.3);
         const ba = Math.atan2(p.y - e.y, p.x - e.x);
-        const n = e.phase3 ? 7 : 4;
+        const n = e.phase3 ? 6 : 3;
         for (let i = 0; i < n; i++) {
           fireEnemyBullet(e, p, ba + (i - (n - 1) / 2) * 0.26, { kind: "whistle", r: 10, sp: 118 + Math.min(30, game.time * 0.1), dmgMul: 0.8 });
         }
         game.punch = Math.max(game.punch || 0, 0.2);
       }
       // 团建圈
-      e.atk2Cd = (e.atk2Cd === undefined ? 5.2 : e.atk2Cd) - dt;
+      e.atk2Cd = (e.atk2Cd === undefined ? 6.4 : e.atk2Cd) - dt;
       if (e.atk2Cd <= 0) {
-        e.atk2Cd = e.phase3 ? 4.8 : (e.phase2 ? 5.6 : 6.6);
+        e.atk2Cd = e.phase3 ? 6.0 : (e.phase2 ? 6.8 : 8.0);
         castCoachGame(e);
         const coTaunts = ["来，破冰游戏！谁不参加谁不合群！", "输了的人表演节目，赢了的人继续团建！", "大家靠拢一点！一家人就要整整齐齐！", "手机放下！看我！"];
         e.taunt = 1.3;
@@ -11311,7 +11357,7 @@
       if (e.phase2 && e.dashCd !== undefined && e.dashTime <= 0 && e.dashWind <= 0 && e.dashCd <= 0) {
         const dd = Math.hypot(p.x - e.x, p.y - e.y);
         if (dd > 70 && dd < 440) {
-          e.dashCd = e.phase3 ? 3.6 : 4.8;
+          e.dashCd = e.phase3 ? 4.4 : 5.8;
           e.dashAng = Math.atan2(p.y - e.y, p.x - e.x);
           e.dashWind = 0.5;
           e.dashDur = 0.42;
@@ -11749,7 +11795,7 @@
           e.speed *= 1.25;
           showToast("熊孩子撒欢了：跑得更快、拆得更凶！", 1500);
         } else if (bk === "wife") {
-          e.dashCd = 1.6;
+          e.dashCd = 2.3;
           showToast(bossDisplayText("wife", "老板娘开始满公司抓人了！"), 1500);
         } else if (bk === "rel") {
           e.speed *= 1.15;
@@ -11758,34 +11804,34 @@
           e.speed *= 1.15;
           showToast(bossDisplayText("auntie", "保洁阿姨拖出残影了：小心地滑！"), 1500);
         } else if (bk === "client") {
-          e.atk2Cd = 2.2;
+          e.atk2Cd = 2.8;
           showToast("甲方加需求了：五彩斑斓的黑！", 1500);
         } else if (bk === "coach") {
-          e.dashCd = 1.6;
+          e.dashCd = 2.3;
           showToast("团建教练开始抓人了：信任背摔！", 1500);
         }
       }
       if (!e.phase3 && e.hp < e.maxHp * 0.35) {
         e.phase3 = true;
         if (bk === "ceo") {
-          e.pieCd = 2.2;
+          e.pieCd = 2.8;
           showToast(bossDisplayName("ceo") + "开始画大饼了，快躲开！", 1500);
         } else if (bk === "kid") {
           showToast("熊孩子急眼了：哭声震天！", 1500);
         } else if (bk === "wife") {
-          e.swirlCd = 0.4;
+          e.swirlCd = 0.62;
           showToast(bossDisplayText("wife", "老板娘开始全场点名查岗！"), 1500);
         } else if (bk === "rel") {
-          e.atk3Cd = 1.5;
+          e.atk3Cd = 2.0;
           showToast(bossDisplayText("rel", "关系户放大招：我叔是老板！"), 1500);
         } else if (bk === "auntie") {
-          e.swirlCd = 0.4;
+          e.swirlCd = 0.62;
           showToast(bossDisplayText("auntie", "保洁阿姨使出绝活：旋风拖把！"), 1500);
         } else if (bk === "client") {
-          e.shotCd = 1.2;
+          e.shotCd = 1.6;
           showToast("甲方放大招：还是用第一版吧！", 1500);
         } else if (bk === "coach") {
-          e.atk2Cd = 1.5;
+          e.atk2Cd = 2.0;
           showToast("团建教练急眼了：周末全员爬山！", 1500);
         }
       }
@@ -14194,19 +14240,19 @@
           } else {
             e.dashCd -= dt * slowMul;
             if (e.dashCd <= 0 && !e.elite && e.type === "stone" && game.time > 30 && d < 440 && d > 70) {
-              e.dashCd = Math.min(e.dashCdMax, 3.6 + RAND() * 1.4);
+              e.dashCd = Math.min(e.dashCdMax, 4.6 + RAND() * 1.6);
               e.dashAng = Math.atan2(dy, dx);
               e.dashWind = 0.68;
               e.dashDur = 0.55;
               e.dashSpd = 330 * DASH_SPD_MULT;
             } else if (e.dashCd <= 0 && !e.elite && e.type === "lantern" && game.time > 18 && d < 230 && d > 45) {
-              e.dashCd = Math.min(e.dashCdMax, 3.4 + RAND() * 1.5);
+              e.dashCd = Math.min(e.dashCdMax, 4.3 + RAND() * 1.7);
               e.dashAng = Math.atan2(dy, dx);
               e.dashWind = 0.4;
               e.dashDur = 0.24;
               e.dashSpd = 365 * DASH_SPD_MULT;
             } else if (e.dashCd <= 0 && !e.elite && e.type === "paper" && game.time > 58 && d < 210 && d > 50) {
-              e.dashCd = 4.2 + RAND() * 1.8;
+              e.dashCd = 5.2 + RAND() * 2.0;
               e.dashAng = Math.atan2(dy, dx);
               e.dashWind = 0.34;
               e.dashDur = 0.19;
@@ -14230,13 +14276,13 @@
           }
           e.atkTimer -= dt * slowMul;
           if (e.atkTimer <= 0 && d < 470) {
-            e.atkTimer = Math.max(2.1, 3.3 - game.time * 0.005) + RAND() * 0.6;
+            e.atkTimer = Math.max(2.8, 4.2 - game.time * 0.004) + RAND() * 0.6;
             e.atkCount = (e.atkCount || 0) + 1;
-            if (game.time > 45 && e.atkCount % 3 === 0) {
-              // 甩锅主管新招式：环形甩出 6 口小锅
+            if (game.time > 50 && e.atkCount % 4 === 0) {
+              // 甩锅主管新招式：环形甩出 5 口小锅
               const ba = Math.atan2(p.y - e.y, p.x - e.x);
-              for (let i = 0; i < 6; i++) {
-                fireEnemyBullet(e, p, ba + (i * Math.PI * 2) / 6, { r: 9, sp: 86 + Math.min(26, game.time * 0.08), dmgMul: 0.55, life: 3.8 });
+              for (let i = 0; i < 5; i++) {
+                fireEnemyBullet(e, p, ba + (i * Math.PI * 2) / 5, { r: 9, sp: 86 + Math.min(26, game.time * 0.08), dmgMul: 0.55, life: 3.8 });
               }
             } else {
               fireEnemyBullet(e, p);
@@ -14256,13 +14302,13 @@
           }
           e.atkTimer -= dt * slowMul;
           if (e.atkTimer <= 0 && d < 520) {
-            e.atkTimer = Math.max(2.4, 3.9 - game.time * 0.006) + RAND() * 0.6;
+            e.atkTimer = Math.max(3.0, 4.8 - game.time * 0.005) + RAND() * 0.6;
             e.atkCount = (e.atkCount || 0) + 1;
             const ba = Math.atan2(p.y - e.y, p.x - e.x);
             for (const off of [-0.3, 0, 0.3]) {
               fireEnemyBullet(e, p, ba + off, { offer: true, r: 10, sp: 118 + Math.min(36, game.time * 0.1), dmgMul: 0.75 });
             }
-            if (game.time > 58 && e.atkCount % 3 === 0) {
+            if (game.time > 60 && e.atkCount % 4 === 0) {
               // 人事主管新招式：追加两发追踪「背景调查」
               for (const off of [-0.55, 0.55]) {
                 fireEnemyBullet(e, p, ba + off, { kind: "memo", r: 8, sp: 82, home: 1.35, life: 5.2, dmgMul: 0.55 });
@@ -14288,10 +14334,10 @@
         } else {
           // 总监新招式：靠近后蓄力拍桌，在玩家脚下留下预警圈
           if (!e.elite && e.type === "stone" && game.time > 48) {
-            if (e.slamCd === undefined) e.slamCd = 2.8 + RAND() * 2.4;
+            if (e.slamCd === undefined) e.slamCd = 3.6 + RAND() * 2.6;
             e.slamCd -= dt * slowMul;
             if (e.slamCd <= 0 && d < 300) {
-              e.slamCd = 4.6 + RAND() * 2.2;
+              e.slamCd = 5.8 + RAND() * 2.4;
               game.hazards.push({
                 x: p.x, y: p.y, r: 62, t: 0.95, max: 0.95, dead: false,
                 kind: "slam", dmg: Math.max(8, Math.round(e.dmg * 0.9))
