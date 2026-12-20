@@ -3319,6 +3319,30 @@
   .result-panel #againBtn{ margin-top:8px; }
   .revive-panel .btn.ad-btn{ margin-top:8px; }
 
+
+  /* ================= 第一百零四轮：隐藏弹层彻底退场（修 iOS Safari「玩着玩着全屏触控失灵」） =================
+     iOS Safari 的坑：opacity:0 的整屏可滚动弹层（overflow-y:auto）被手指摸到、浏览器顺手滚了一下之后，
+     之后约 1 秒甚至更久，页面所有 touch / pointer 事件都不再派发——表现就是「正常玩着突然触控失灵」。
+     本游戏有 6 个 .screen + 10 个 .sheet-bg + 房间层都是「只靠 opacity 隐藏的可滚动整屏层」，正好踩中。
+     隐藏时直接 visibility:hidden 并把滚动关掉：看不见的层不能再被摸到、也不能被滚动。 */
+  .screen{
+    visibility:hidden;
+    transition:opacity .25s, visibility 0s linear .25s;
+  }
+  .screen.show{
+    visibility:visible;
+    transition-delay:0s, 0s;
+  }
+  .sheet-bg{
+    visibility:hidden;
+    transition:opacity .22s, visibility 0s linear .22s;
+  }
+  .sheet-bg.show{
+    visibility:visible;
+    transition-delay:0s, 0s;
+  }
+  .room-screen.hidden{ visibility:hidden; transition:opacity .3s, visibility 0s linear .3s; }
+  .screen:not(.show), .sheet-bg:not(.show), .room-screen.hidden{ overflow:hidden; }
 </style>
 </head>
 <body>
@@ -8179,6 +8203,9 @@
      输入
   ============================================================ */
   window.addEventListener("keydown", (e) => {
+    // 输入框（改老板名等）里的按键只属于输入框：不写进游戏按键表，也不触发暂停/选卡/大招快捷键
+    const tgt = e.target;
+    if (tgt && (tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA" || tgt.isContentEditable)) return;
     const k = e.key.toLowerCase();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) e.preventDefault();
     game.keys[k] = true;
@@ -8212,6 +8239,26 @@
 
   let joyTouchId = null;
   let pointerEventsSeen = false;
+  // 记录当前真正处于按下状态的指针 / 触摸：用来识别「pointerup / touchend 丢失后残留的摇杆」并自动复位
+  const heldPointers = new Set();
+  const heldTouches = new Set();
+  let touchEventsSeen = 0;
+  window.addEventListener("pointerdown", (e) => { heldPointers.add(e.pointerId); }, true);
+  window.addEventListener("pointerup", (e) => { heldPointers.delete(e.pointerId); }, true);
+  window.addEventListener("pointercancel", (e) => { heldPointers.delete(e.pointerId); }, true);
+  window.addEventListener("touchstart", (e) => {
+    touchEventsSeen++;
+    const l = e.changedTouches || [];
+    for (let i = 0; i < l.length; i++) heldTouches.add(l[i].identifier);
+  }, true);
+  window.addEventListener("touchend", (e) => {
+    const l = e.changedTouches || [];
+    for (let i = 0; i < l.length; i++) heldTouches.delete(l[i].identifier);
+  }, true);
+  window.addEventListener("touchcancel", (e) => {
+    const l = e.changedTouches || [];
+    for (let i = 0; i < l.length; i++) heldTouches.delete(l[i].identifier);
+  }, true);
 
   function resetJoy() {
     game.joy.active = false;
@@ -8236,6 +8283,12 @@
     if (game.mode !== "playing") return false;
     // 新按下的手指直接接管：上一根手指的 up/cancel 丢了（系统手势、弹窗打断）也不会卡死
     if (game.joy.active || joyTouchId !== null) resetJoy();
+    // 全屏触控接管：清掉键盘方向键的按下状态（含残留卡键），避免松手后键盘状态把自动行走停掉
+    const ks = game.keys;
+    if (ks) {
+      ks["a"] = false; ks["d"] = false; ks["w"] = false; ks["s"] = false;
+      ks["arrowleft"] = false; ks["arrowright"] = false; ks["arrowup"] = false; ks["arrowdown"] = false;
+    }
     const pp = game.player;
     // 按下时如果正在自动跑，松手不拖 = 原地刹车；没在跑时轻点远处仍是一小步
     const holdRun = !!(pp && pp.autoRun && !(pp.tapRun > 0));
@@ -8339,17 +8392,42 @@
     resetJoy();
   }
 
-  canvas.addEventListener("pointerdown", (e) => {
+  /* ---------- 第一百零四轮：全屏触控监听从 canvas 挪到 window（冒泡阶段） ----------
+     1) WebKit 有过「canvas 上的触摸监听突然收不到事件」的回归；挂在 window 上不受影响。
+     2) 以前手指只要落在 canvas 以外的非按钮元素上（HUD 等），canvas 根本收不到 down，整屏触控就哑了。
+     现在只要不是按钮 / 输入框 / 弹层这类 UI，落到哪都能开摇杆。 */
+  function isUiTouchTarget(t) {
+    if (!t || t === canvas || t === document || t === window) return false;
+    if (typeof t.closest !== "function") return false;
+    return !!t.closest("button, a, input, textarea, select, label, [role='button'], .sheet-bg, .screen, .room-screen, .life-view, .card, .sheet");
+  }
+  // 幽灵手指校正：iOS 偶尔会吞掉 touchend / touchcancel（系统手势接管、来电、通知横幅）。
+  // e.touches 才是「此刻真实按在屏幕上的手指」——跟手的那根已经不在里面了，就把它松掉。
+  function reconcileTouches(liveList) {
+    if (!liveList || !liveList.length) return;
+    const live = new Set();
+    for (let i = 0; i < liveList.length; i++) live.add(liveList[i].identifier);
+    for (const id of Array.from(heldTouches)) {
+      if (!live.has(id)) heldTouches.delete(id);
+    }
+    if (joyTouchId !== null && !live.has(joyTouchId)) {
+      joyTouchId = null;
+      if (game.joy.active) endJoy(true);
+    }
+  }
+
+  window.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     pointerEventsSeen = true;
+    if (isUiTouchTarget(e.target)) return; // 按钮 / 弹层：交给它们自己的点击处理
     const p = pointFromEvent(e);
     if (!beginJoy(p.x, p.y, e.pointerId)) return;
     e.preventDefault();
     ensureAudio();
     try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-  });
+  }, { passive: false });
 
-  canvas.addEventListener("pointermove", (e) => {
+  window.addEventListener("pointermove", (e) => {
     pointerEventsSeen = true;
     if (game.joy.active && e.pointerId === game.joy.id) {
       e.preventDefault();
@@ -8357,52 +8435,54 @@
       moveJoy(p.x, p.y);
       return;
     }
-    if (!game.joy.active && game.mode === "playing" && e.pointerType !== "mouse") {
-      // 手指还在画布上滑动但摇杆没在响（被升级弹窗/系统手势打断后回到战斗）：自动重新接管
+    if (!game.joy.active && game.mode === "playing" && e.pointerType !== "mouse" && heldPointers.has(e.pointerId) && !isUiTouchTarget(e.target)) {
+      // 手指还按在屏幕上滑动但摇杆没在响（被升级弹窗/系统手势打断后回到战斗）：自动重新接管
       const p = pointFromEvent(e);
       if (beginJoy(p.x, p.y, e.pointerId)) {
         e.preventDefault();
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       }
     }
-  });
+  }, { passive: false });
 
-  canvas.addEventListener("pointerup", (e) => {
-    if (e.pointerId !== game.joy.id) return;
+  window.addEventListener("pointerup", (e) => {
+    if (!game.joy.active || e.pointerId !== game.joy.id) return;
     endJoy();
   });
-  canvas.addEventListener("pointercancel", (e) => {
-    if (e.pointerId !== game.joy.id) return;
+  window.addEventListener("pointercancel", (e) => {
+    if (!game.joy.active || e.pointerId !== game.joy.id) return;
     if (joyTouchId !== null) return; // touch 事件还在跟手（iOS Safari 常把 pointermove 吞成 pointercancel），别自己松手
     endJoy(true);
   });
-  // 指针捕获失败或事件没送到 canvas 时，在 window 上兜底：滑出画布也能继续跟手、松手能结束
-  window.addEventListener("pointermove", (e) => {
-    if (!game.joy.active || e.pointerId !== game.joy.id) return;
-    if (e.target === canvas) return; // canvas 上已经处理过，避免重复
-    const p = pointFromEvent(e);
-    moveJoy(p.x, p.y);
-  });
-  window.addEventListener("pointerup", (e) => {
-    if (game.joy.active && e.pointerId === game.joy.id) endJoy();
-  });
-  window.addEventListener("pointercancel", (e) => {
-    if (game.joy.active && e.pointerId === game.joy.id && joyTouchId === null) endJoy(true);
-  });
-  window.addEventListener("blur", () => {
+
+  function clearInputState() {
+    // 失焦 / 切后台时 keyup、pointerup、touchend 都可能收不到：把键盘与指针/触摸状态全部清空，
+    // 避免按键卡在按下状态（会覆盖全屏触控摇杆）或摇杆卡死
+    game.keys = Object.create(null);
+    heldPointers.clear();
+    heldTouches.clear();
     resetJoy();
     stopPlayerRun();
-  });
+  }
+  window.addEventListener("blur", clearInputState);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { resetJoy(); stopPlayerRun(); }
+    if (document.hidden) clearInputState();
   });
-  window.addEventListener("pagehide", () => { resetJoy(); stopPlayerRun(); });
-  // 长按不要弹右键菜单/放大镜，不然会把正在拖动的触摸打断
-  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  window.addEventListener("pagehide", clearInputState);
+  // 长按不要弹右键菜单/放大镜，不然会把正在拖动的触摸打断（输入框里的长按照常）
+  window.addEventListener("contextmenu", (e) => {
+    const t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    e.preventDefault();
+  });
   // iOS Safari：阻止双指缩放 / 双击放大把手势抢走（键盘和按钮照常响应）
   document.addEventListener("gesturestart", (e) => e.preventDefault());
   document.addEventListener("gesturechange", (e) => e.preventDefault());
-  canvas.addEventListener("dblclick", (e) => e.preventDefault());
+  window.addEventListener("dblclick", (e) => {
+    const t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    e.preventDefault();
+  });
 
   // 触屏兜底：部分 WebView 只给 touch 事件，没有 pointermove
   function touchPoint(t) {
@@ -8410,10 +8490,12 @@
     return { x: t.clientX - rect.left, y: t.clientY - rect.top };
   }
 
-  canvas.addEventListener("touchstart", (e) => {
+  window.addEventListener("touchstart", (e) => {
     const t = e.changedTouches && e.changedTouches[0];
     if (!t) return;
-    if (game.joy.active && joyTouchId === null && game.joy.id !== "touch") {
+    reconcileTouches(e.touches);
+    if (isUiTouchTarget(e.target)) return;
+    if (game.joy.active && joyTouchId === null && game.joy.id !== "touch" && heldPointers.has(game.joy.id)) {
       // pointer 事件已经接管开摇杆；把这次触摸的标识也记下来：
       // 有些浏览器（尤其 iOS Safari）之后会把 pointermove 吞掉或发 pointercancel，靠 touchmove 继续跟手
       joyTouchId = t.identifier;
@@ -8429,16 +8511,19 @@
     joyTouchId = t.identifier;
   }, { passive: false });
 
-  canvas.addEventListener("touchmove", (e) => {
+  window.addEventListener("touchmove", (e) => {
     if (!e.changedTouches || !e.changedTouches.length) return;
+    reconcileTouches(e.touches);
     if (!game.joy.active) {
-      // 手指还在画布上滑动但摇杆没在响（pointerdown 被浏览器吞掉 / pointercancel 已被系统打断）：直接重新接管
+      // 手指还在屏幕上滑动但摇杆没在响（pointerdown 被浏览器吞掉 / pointercancel 已被系统打断）：直接重新接管
       if (game.mode !== "playing") return;
+      if (isUiTouchTarget(e.target)) return;
       const t = e.changedTouches[0];
       const p = touchPoint(t);
       if (beginJoy(p.x, p.y, "touch")) {
         ensureAudio();
         joyTouchId = t.identifier;
+        heldTouches.add(t.identifier); // 没看到它的 touchstart 也记上，免得看门狗下一帧把它当幽灵手指复位
         e.preventDefault();
       }
       return;
@@ -8459,17 +8544,27 @@
     if (handled || game.joy.active) e.preventDefault();
   }, { passive: false });
 
-  function endTouchJoy(e, cancelled) {
-    if (joyTouchId === null) return;
-    for (const t of e.changedTouches) {
-      if (t.identifier !== joyTouchId) continue;
-      joyTouchId = null;
-      endJoy(!!cancelled);
-      e.preventDefault();
+  function onTouchEnd(e, cancelled) {
+    if (joyTouchId !== null && e.changedTouches) {
+      for (const t of e.changedTouches) {
+        if (t.identifier !== joyTouchId) continue;
+        joyTouchId = null;
+        endJoy(!!cancelled);
+        e.preventDefault();
+        break;
+      }
+    }
+    // 用 e.touches（这一下之后仍按在屏幕上的手指）把 heldTouches 校正干净
+    if (e.touches) {
+      const live = new Set();
+      for (let i = 0; i < e.touches.length; i++) live.add(e.touches[i].identifier);
+      for (const id of Array.from(heldTouches)) {
+        if (!live.has(id)) heldTouches.delete(id);
+      }
     }
   }
-  canvas.addEventListener("touchend", (e) => endTouchJoy(e, false), { passive: false });
-  canvas.addEventListener("touchcancel", (e) => endTouchJoy(e, true), { passive: false });
+  window.addEventListener("touchend", (e) => onTouchEnd(e, false), { passive: false });
+  window.addEventListener("touchcancel", (e) => onTouchEnd(e, true), { passive: false });
 
   /* ============================================================
      开始 / 结束 / 暂停
@@ -13331,17 +13426,17 @@
 
     let mx = 0;
     let my = 0;
-    if (keysDown) {
+    // 摇杆正在拖动时以摇杆为准：即使键盘按键卡在按下状态（keyup 丢失），全屏触控也不会被键盘覆盖
+    const joyMag = Math.hypot(game.joy.dx, game.joy.dy);
+    if (game.joy.active && joyMag > 0.08) {
+      mx = game.joy.dx;
+      my = game.joy.dy;
+      game.inputMode = "joystick";
+      keysDown = false;
+    } else if (keysDown) {
       mx = kx;
       my = ky;
       game.inputMode = "keyboard";
-    } else {
-      const joyMag = Math.hypot(game.joy.dx, game.joy.dy);
-      if (game.joy.active && joyMag > 0.08) {
-        mx = game.joy.dx;
-        my = game.joy.dy;
-        game.inputMode = "joystick";
-      }
     }
 
     if (mx || my) {
@@ -20429,20 +20524,64 @@
   /* ============================================================
      主循环
   ============================================================ */
-  function loop(ts) {
-    const dt = Math.min(0.05, Math.max(0, (ts - game.last) / 1000 || 0));
-    game.last = ts;
-
-    if (game.mode === "playing") {
-      if (game.hitstop > 0) game.hitstop = Math.max(0, game.hitstop - dt);
-      else update(dt);
-      updateHud();
-    } else if (game.mode === "room") {
-      lifeUpdate(dt);
+  // 输入 / 弹层自愈：任何异常路径导致「模式与画面不同步」或「摇杆指针早已抬起」时自动恢复，保证全屏触控不会失灵
+  const MODAL_SCREENS = { levelup: el.levelScreen, paused: el.pauseScreen, overtime: el.otScreen, revive: el.reviveScreen, result: el.resultScreen };
+  function syncModalState() {
+    const mode = game.mode;
+    for (const k in MODAL_SCREENS) {
+      const sc = MODAL_SCREENS[k];
+      if (!sc) continue;
+      if (k === mode) {
+        if (!sc.classList.contains("show")) {
+          if (mode === "levelup" && !currentChoices.length) {
+            try { currentChoices = pickChoices(); } catch (_) {}
+            try { renderCards(); } catch (_) {}
+          }
+          sc.classList.add("show");
+        }
+      } else if (sc.classList.contains("show")) {
+        sc.classList.remove("show");
+      }
     }
+    if (mode === "playing" || mode === "room") {
+      // 战斗 / 家里不该有任何全屏弹层盖着：有就收掉（否则整屏触摸都会被弹层吃掉）
+      if (el.unlockScreen && el.unlockScreen.classList.contains("show")) el.unlockScreen.classList.remove("show");
+    }
+    // 摇杆看门狗：摇杆绑定的指针 / 触摸其实已经不在按下了（up / cancel 丢失）→ 立刻复位，避免摇杆卡死
+    if (game.joy.active) {
+      if (typeof game.joy.id === "number" && !heldPointers.has(game.joy.id) && !(joyTouchId !== null && heldTouches.has(joyTouchId))) {
+        resetJoy();
+      } else if (game.joy.id === "touch" && joyTouchId !== null && touchEventsSeen > 0 && !heldTouches.has(joyTouchId)) {
+        joyTouchId = null;
+        resetJoy();
+      }
+    }
+  }
 
-    render(ts);
-    requestAnimationFrame(loop);
+  function loop(ts) {
+    try {
+      const dt = Math.min(0.05, Math.max(0, (ts - game.last) / 1000 || 0));
+      game.last = ts;
+
+      if (game.mode === "playing") {
+        if (game.hitstop > 0) game.hitstop = Math.max(0, game.hitstop - dt);
+        else update(dt);
+        updateHud();
+      } else if (game.mode === "room") {
+        lifeUpdate(dt);
+      }
+      syncModalState();
+
+      render(ts);
+    } catch (err) {
+      // 任何一帧里的异常都不能中断主循环（否则画面定格、整屏触控全部失效）；限频抛给控制台便于定位
+      if (!game._loopErrAt || ts - game._loopErrAt > 1000) {
+        game._loopErrAt = ts;
+        try { setTimeout(() => { throw err; }, 0); } catch (_) {}
+      }
+    } finally {
+      requestAnimationFrame(loop);
+    }
   }
 
   /* ============================================================
