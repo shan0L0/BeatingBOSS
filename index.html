@@ -9584,7 +9584,7 @@
     { id: "charm", kind: "weapon", cond: () => (meta.stats.maxCombo || 0) >= 50, text: () => "单局最高连斩 50（最高 " + Math.min(50, meta.stats.maxCombo || 0) + "/50）" },
     { id: "firework", kind: "weapon", cond: () => (meta.stats.runs || 0) >= 10, text: () => "累计开局 10 次（" + Math.min(10, meta.stats.runs || 0) + "/10）" },
     { id: "bless", kind: "weapon", cond: () => (meta.stats.wins || 0) >= 5, text: () => "累计准点下班 5 次（" + Math.min(5, meta.stats.wins || 0) + "/5）" },
-    // —— 技能被动（43 个通用：12 个初始 + 31 个成就解锁；6 个角色专属随角色解锁）——
+    // —— 技能被动（43 个通用：17 个初始 + 26 个成就解锁；6 个角色专属随角色解锁）——
     { id: "dmg", kind: "skill", starter: true },
     { id: "aspd", kind: "skill", starter: true },
     { id: "spd", kind: "skill", starter: true },
@@ -9620,14 +9620,16 @@
     { id: "combokeep", kind: "skill", cond: () => (meta.stats.maxCombo || 0) >= 20, text: () => "单局最高连斩 20（最高 " + Math.min(20, meta.stats.maxCombo || 0) + "/20）" },
     { id: "comboevade", kind: "skill", cond: () => (meta.stats.maxCombo || 0) >= 40, text: () => "单局最高连斩 40（最高 " + Math.min(40, meta.stats.maxCombo || 0) + "/40）" },
     { id: "combobonus", kind: "skill", cond: () => (meta.stats.maxCombo || 0) >= 60, text: () => "单局最高连斩 60（最高 " + Math.min(60, meta.stats.maxCombo || 0) + "/60）" },
-    { id: "crisis", kind: "skill", cond: () => (meta.stats.deaths || 0) >= 3, text: () => "累计被优化 3 次（" + Math.min(3, meta.stats.deaths || 0) + "/3）" },
+    // 生存类被动（抗压 / 安全帽 / 防弹工装 / 定期体检 / 五险一金）第一百零七轮起改为初始解锁（不再全靠成就解锁）：
+    // 其余（抽卡权重 / 保底机制）全部沿用第一百零四轮原版，不做任何概率干预
+    { id: "crisis", kind: "skill", starter: true },
     { id: "xpgrind", kind: "skill", cond: () => (meta.stats.timePlayed || 0) >= 600, text: () => "累计游玩 10 分钟（" + Math.min(600, meta.stats.timePlayed || 0) + "/600 秒）" },
     { id: "ultcd", kind: "skill", cond: () => (meta.stats.ults || 0) >= 3, text: () => "累计释放大招 3 次（" + Math.min(3, meta.stats.ults || 0) + "/3）" },
     { id: "ultpower", kind: "skill", cond: () => (meta.stats.ults || 0) >= 10, text: () => "累计释放大招 10 次（" + Math.min(10, meta.stats.ults || 0) + "/10）" },
-    { id: "hardhat", kind: "skill", cond: () => (meta.stats.eliteKills || 0) >= 3, text: () => "累计击败 3 个精英（" + Math.min(3, meta.stats.eliteKills || 0) + "/3）" },
-    { id: "vest", kind: "skill", cond: () => (meta.stats.deaths || 0) >= 1, text: () => "累计被优化 1 次（" + Math.min(1, meta.stats.deaths || 0) + "/1）" },
-    { id: "checkup", kind: "skill", cond: () => (meta.stats.runs || 0) >= 2, text: () => "累计开局 2 次（" + Math.min(2, meta.stats.runs || 0) + "/2）" },
-    { id: "social", kind: "skill", cond: () => (meta.stats.wins || 0) >= 2, text: () => "累计准点下班 2 次（" + Math.min(2, meta.stats.wins || 0) + "/2）" }
+    { id: "hardhat", kind: "skill", starter: true },
+    { id: "vest", kind: "skill", starter: true },
+    { id: "checkup", kind: "skill", starter: true },
+    { id: "social", kind: "skill", starter: true }
   ];
   const UNLOCK_MAP = {};
   UNLOCK_DEFS.forEach((d) => { UNLOCK_MAP[d.id] = d; });
